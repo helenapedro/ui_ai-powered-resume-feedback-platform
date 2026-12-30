@@ -83,8 +83,11 @@ export default function CareerProfile() {
                         {t('careerProfile.uploadCv')}
                       </Link>
                     </Button>
+                    <Button asChild variant="outline">
+                      <Link to="/career-profile/interview">{t('careerProfile.pasteText')}</Link>
+                    </Button>
                     <Button asChild>
-                      <Link to="/career-profile/interview">{t('careerProfile.startInterview')}</Link>
+                      <Link to="/career-profile/interview?mode=guided">{t('careerProfile.startInterview')}</Link>
                     </Button>
                   </div>
                 </CardContent>
@@ -93,12 +96,17 @@ export default function CareerProfile() {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-semibold">{t('careerProfile.workExperience')}</h2>
-                  <Button asChild size="sm" variant="outline">
-                    <Link to="/career-profile/interview">
-                      <Plus className="mr-2 h-4 w-4" />
-                      {t('careerProfile.addExperience')}
-                    </Link>
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline">
+                      <Link to="/career-profile/interview">{t('careerProfile.pasteText')}</Link>
+                    </Button>
+                    <Button asChild size="sm" variant="outline">
+                      <Link to="/career-profile/interview?mode=guided">
+                        <Plus className="mr-2 h-4 w-4" />
+                        {t('careerProfile.addExperience')}
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
                 {experiences.map((experience) => (
                   <CareerExperienceCard key={experience.originProposalId} experience={experience} />

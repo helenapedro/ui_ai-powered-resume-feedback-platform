@@ -83,7 +83,7 @@ export default function MyResumes() {
           if (result.proposalId && result.sessionId) {
             navigate(`/career-profile/interview?sessionId=${result.sessionId}`);
           } else if (result.proposalId) {
-            navigate('/career-profile/interview');
+            navigate('/career-profile/interview?mode=guided');
           } else {
             navigate('/career-profile');
           }
@@ -202,7 +202,7 @@ export default function MyResumes() {
               actionLabel={t('resumes.emptyAction')}
               actionHref="/upload"
               secondaryActionLabel={t('resumes.emptySecondaryAction')}
-              secondaryActionHref="/career-profile/interview"
+              secondaryActionHref="/career-profile/interview?mode=guided"
             />
           ) : filteredResumes.length === 0 ? (
             <EmptyState

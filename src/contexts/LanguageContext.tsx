@@ -196,6 +196,53 @@ export type TranslationKey =
   | 'careerProfile.deleteEntryTitle'
   | 'careerProfile.deleteEntryDescription'
   | 'careerProfile.deleteEntryErrorTitle'
+  | 'careerProfile.pasteText'
+  | 'quickBuild.pageTitle'
+  | 'quickBuild.pageDescription'
+  | 'quickBuild.modeLabel'
+  | 'quickBuild.modeQuick'
+  | 'quickBuild.modeQuickHint'
+  | 'quickBuild.modeGuided'
+  | 'quickBuild.modeGuidedHint'
+  | 'quickBuild.pasteTitle'
+  | 'quickBuild.pasteDescription'
+  | 'quickBuild.pasteLabel'
+  | 'quickBuild.tooLong'
+  | 'quickBuild.read'
+  | 'quickBuild.reading'
+  | 'quickBuild.stillReading'
+  | 'quickBuild.reviewTitle'
+  | 'quickBuild.reviewDescription'
+  | 'quickBuild.job'
+  | 'quickBuild.remove'
+  | 'quickBuild.removeJob'
+  | 'quickBuild.sectionLabel'
+  | 'quickBuild.confirm'
+  | 'quickBuild.editText'
+  | 'quickBuild.textIsPortuguese'
+  | 'quickBuild.textIsEnglish'
+  | 'quickBuild.switchLanguage'
+  | 'quickBuild.keepLanguage'
+  | 'quickBuild.emptyTitle'
+  | 'quickBuild.emptyDescription'
+  | 'quickBuild.addByHand'
+  | 'quickBuild.doneTitle'
+  | 'quickBuild.doneSaved'
+  | 'quickBuild.doneSkipped'
+  | 'quickBuild.doneAlready'
+  | 'quickBuild.pasteMore'
+  | 'quickBuild.previewNote'
+  | 'quickBuild.fieldRequired'
+  | 'quickBuild.fieldTooLong'
+  | 'quickBuild.fieldStartDate'
+  | 'quickBuild.fieldEndDate'
+  | 'quickBuild.fieldDateOrder'
+  | 'quickBuild.fieldDateRange'
+  | 'quickBuild.errorFields'
+  | 'quickBuild.errorInProgress'
+  | 'quickBuild.errorNotFound'
+  | 'quickBuild.errorInvalid'
+  | 'quickBuild.errorUnavailable'
   | 'careerInterview.title'
   | 'careerInterview.opening'
   | 'careerInterview.openingNext'
@@ -213,7 +260,6 @@ export type TranslationKey =
   | 'careerInterview.previewPending'
   | 'careerInterview.previewNote'
   | 'careerInterview.previewEdit'
-  | 'careerInterview.description'
   | 'careerInterview.sendPlaceholder'
   | 'careerInterview.send'
   | 'careerInterview.sending'
@@ -470,6 +516,53 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteEntryTitle': 'Delete this entry?',
     'careerProfile.deleteEntryDescription': '"{entry}" will be removed from your profile. This cannot be undone.',
     'careerProfile.deleteEntryErrorTitle': 'Unable to delete entry',
+    'careerProfile.pasteText': 'Paste CV text',
+    'quickBuild.pageTitle': 'Build your career profile',
+    'quickBuild.pageDescription': 'Choose how to start. Nothing joins your profile until you confirm it.',
+    'quickBuild.modeLabel': 'How to build your profile',
+    'quickBuild.modeQuick': 'Quick Build',
+    'quickBuild.modeQuickHint': 'Paste what you have and review what we find.',
+    'quickBuild.modeGuided': 'Guided interview',
+    'quickBuild.modeGuidedHint': 'Answer questions about one job at a time.',
+    'quickBuild.pasteTitle': 'Start with what you already have',
+    'quickBuild.pasteDescription': 'Paste the text of your CV or any notes about your career. You review everything before it is saved.',
+    'quickBuild.pasteLabel': 'Paste your career text here',
+    'quickBuild.tooLong': 'This text is too long.',
+    'quickBuild.read': 'Read my text',
+    'quickBuild.reading': 'Reading your text...',
+    'quickBuild.stillReading': 'Still reading. Long texts can take up to a minute.',
+    'quickBuild.reviewTitle': 'Review what we found',
+    'quickBuild.reviewDescription': 'Correct or remove anything. Every job needs all five fields.',
+    'quickBuild.job': 'Job {number}',
+    'quickBuild.remove': 'Remove',
+    'quickBuild.removeJob': 'Remove: {job}',
+    'quickBuild.sectionLabel': '{section} (one per line)',
+    'quickBuild.confirm': 'Confirm and save',
+    'quickBuild.editText': 'Back to my text',
+    'quickBuild.textIsPortuguese': 'Your text is in Portuguese. Switch to Portuguese?',
+    'quickBuild.textIsEnglish': 'Your text is in English. Switch to English?',
+    'quickBuild.switchLanguage': 'Switch',
+    'quickBuild.keepLanguage': 'Keep as is',
+    'quickBuild.emptyTitle': 'We found no jobs or skills to add',
+    'quickBuild.emptyDescription': 'A general description of your profile is not enough. Include at least one job with the employer, title, and dates, or a list of your education, languages, or skills. The guided interview can also help you with this.',
+    'quickBuild.addByHand': 'Add skills myself',
+    'quickBuild.doneTitle': 'Saved to your profile',
+    'quickBuild.doneSaved': 'Items added: {count}.',
+    'quickBuild.doneSkipped': 'Already on your profile and skipped: {count}.',
+    'quickBuild.doneAlready': 'This text was already saved earlier. Make any changes on your Career Profile.',
+    'quickBuild.pasteMore': 'Paste another text',
+    'quickBuild.previewNote': 'The preview shows what is already on your profile.',
+    'quickBuild.fieldRequired': 'Fill in this field.',
+    'quickBuild.fieldTooLong': 'This text is too long. The limit is 1024 characters.',
+    'quickBuild.fieldStartDate': 'Use a month and year, such as March 2022.',
+    'quickBuild.fieldEndDate': 'Use a month and year, such as March 2022, or "present".',
+    'quickBuild.fieldDateOrder': 'The end date is before the start date.',
+    'quickBuild.fieldDateRange': 'Check the year.',
+    'quickBuild.errorFields': 'Some fields need fixing before this can be saved.',
+    'quickBuild.errorInProgress': 'Your text is still being read. Try again in a moment.',
+    'quickBuild.errorNotFound': 'This review is no longer available. Go back to your text and read it again.',
+    'quickBuild.errorInvalid': 'This text could not be used. Check it and try again.',
+    'quickBuild.errorUnavailable': 'That did not work. Your text is still here, so try again in a moment.',
     'careerInterview.title': 'Career Interview',
     'careerInterview.opening': 'Which company or organization was your most recent role with?',
     'careerInterview.openingNext': 'Let us add another role. Which company or organization was it with?',
@@ -483,12 +576,10 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.tabPreview': 'Preview',
     'careerInterview.previewTitle': 'Resume preview',
     'careerInterview.previewUpdated': 'Updated',
-    'careerInterview.previewEmpty': 'Your resume will take shape here as you answer.',
+    'careerInterview.previewEmpty': 'Your resume will take shape here as your profile grows.',
     'careerInterview.previewPending': 'Not confirmed yet',
     'careerInterview.previewNote': 'The dashed block joins your profile only when you confirm it.',
     'careerInterview.previewEdit': 'Edit your profile',
-    'careerInterview.description':
-      'Answer a few questions about your work history. Confirm each proposal before it joins your profile.',
     'careerInterview.sendPlaceholder': 'Describe your work experience...',
     'careerInterview.send': 'Send',
     'careerInterview.sending': 'Sending...',
@@ -704,136 +795,181 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'history.preview': 'Pre-visualizar',
     'history.download': 'Descarregar',
     'careerProfile.title': 'Perfil de Carreira',
-    'careerProfile.description': 'O teu historico profissional, educacao, formacao, linguas e competencias confirmados.',
-    'careerProfile.emptyTitle': 'Ainda nao ha experiencia confirmada',
-    'careerProfile.emptyDescription': 'Carrega um CV para criar o teu perfil a partir dele, ou completa uma entrevista de carreira para adicionar experiencia profissional confirmada ao teu perfil.',
-    'careerProfile.startInterview': 'Comecar entrevista',
+    'careerProfile.description': 'O teu histórico profissional, educação, formação, línguas e competências confirmados.',
+    'careerProfile.emptyTitle': 'Ainda não há experiência confirmada',
+    'careerProfile.emptyDescription': 'Carrega um CV para criar o teu perfil a partir dele, ou completa uma entrevista de carreira para adicionar experiência profissional confirmada ao teu perfil.',
+    'careerProfile.startInterview': 'Começar entrevista',
     'careerProfile.uploadCv': 'Carregar um CV',
     'careerProfile.importConflictTitle': 'Termina ou cancela primeiro a tua entrevista aberta',
     'careerProfile.importConflictDescription':
-      'Ja existe uma entrevista de carreira aberta. Termina-a ou cancela-a antes de criares o teu perfil a partir de um CV.',
-    'careerProfile.importUnreadableTitle': 'Nao foi possivel ler este CV',
+      'Já existe uma entrevista de carreira aberta. Termina-a ou cancela-a antes de criares o teu perfil a partir de um CV.',
+    'careerProfile.importUnreadableTitle': 'Não foi possível ler este CV',
     'careerProfile.importUnreadableDescription':
-      'Nao foi possivel ler o texto do CV, ou faltam informacoes de que o perfil precisa. Experimenta a entrevista de carreira.',
-    'careerProfile.importErrorTitle': 'Nao foi possivel criar o teu perfil a partir deste CV',
+      'Não foi possível ler o texto do CV, ou faltam informações de que o perfil precisa. Experimenta a entrevista de carreira.',
+    'careerProfile.importErrorTitle': 'Não foi possível criar o teu perfil a partir deste CV',
     'careerProfile.importErrorDescription': 'Tenta novamente.',
-    'careerProfile.loadErrorTitle': 'Nao foi possivel carregar o perfil de carreira',
+    'careerProfile.loadErrorTitle': 'Não foi possível carregar o perfil de carreira',
     'careerProfile.loadErrorDescription': 'Tenta novamente.',
     'careerProfile.present': 'Atual',
-    'careerProfile.untitledExperience': 'Experiencia sem titulo',
+    'careerProfile.untitledExperience': 'Experiência sem título',
     'careerProfile.edited': 'Editado',
     'careerProfile.saving': 'A guardar...',
-    'careerProfile.editErrorTitle': 'Nao foi possivel guardar as alteracoes',
+    'careerProfile.editErrorTitle': 'Não foi possível guardar as alterações',
     'careerProfile.editErrorDescription': 'Tenta novamente.',
-    'careerProfile.deleteExperienceTitle': 'Eliminar esta experiencia?',
+    'careerProfile.deleteExperienceTitle': 'Eliminar esta experiência?',
     'careerProfile.deleteExperienceDescription':
-      'Esta acao nao pode ser desfeita. A experiencia sera removida do teu perfil.',
-    'careerProfile.deleteErrorTitle': 'Nao foi possivel eliminar a experiencia',
+      'Esta ação não pode ser desfeita. A experiência será removida do teu perfil.',
+    'careerProfile.deleteErrorTitle': 'Não foi possível eliminar a experiência',
     'careerProfile.deleteErrorDescription': 'Tenta novamente.',
     'careerProfile.deleting': 'A eliminar...',
-    'careerProfile.workExperience': 'Experiencia profissional',
-    'careerProfile.addExperience': 'Adicionar outra experiencia',
-    'careerProfile.sectionEducation': 'Educacao',
-    'careerProfile.sectionEducationExample': 'ex.: Licenciatura em Informatica, Universidade do Porto, 2020',
-    'careerProfile.sectionTraining': 'Formacao Profissional',
-    'careerProfile.sectionTrainingExample': 'ex.: Certificado em gestao de projetos, 2023',
-    'careerProfile.sectionLanguages': 'Linguas',
-    'careerProfile.sectionLanguagesExample': 'ex.: Ingles, fluente',
-    'careerProfile.sectionSkills': 'Competencias',
-    'careerProfile.sectionSkillsExample': 'ex.: Analise de dados',
+    'careerProfile.workExperience': 'Experiência profissional',
+    'careerProfile.addExperience': 'Adicionar outra experiência',
+    'careerProfile.sectionEducation': 'Educação',
+    'careerProfile.sectionEducationExample': 'ex.: Licenciatura em Informática, Universidade do Porto, 2020',
+    'careerProfile.sectionTraining': 'Formação Profissional',
+    'careerProfile.sectionTrainingExample': 'ex.: Certificado em gestão de projetos, 2023',
+    'careerProfile.sectionLanguages': 'Línguas',
+    'careerProfile.sectionLanguagesExample': 'ex.: Inglês, fluente',
+    'careerProfile.sectionSkills': 'Competências',
+    'careerProfile.sectionSkillsExample': 'ex.: Análise de dados',
     'careerProfile.saveEntry': 'Guardar',
     'careerProfile.addEntry': 'Adicionar',
     'careerProfile.addEntryTo': 'Adicionar a {section}',
     'careerProfile.newEntry': 'Nova entrada: {section}',
     'careerProfile.editEntry': 'Editar: {entry}',
     'careerProfile.deleteEntry': 'Eliminar: {entry}',
-    'careerProfile.entryExists': 'Esta entrada ja esta no teu perfil',
-    'careerProfile.addEntryErrorTitle': 'Nao foi possivel adicionar a entrada',
+    'careerProfile.entryExists': 'Esta entrada já está no teu perfil',
+    'careerProfile.addEntryErrorTitle': 'Não foi possível adicionar a entrada',
     'careerProfile.deleteEntryTitle': 'Eliminar esta entrada?',
-    'careerProfile.deleteEntryDescription': '"{entry}" sera removida do teu perfil. Esta acao nao pode ser desfeita.',
-    'careerProfile.deleteEntryErrorTitle': 'Nao foi possivel eliminar a entrada',
+    'careerProfile.deleteEntryDescription': '"{entry}" será removida do teu perfil. Esta ação não pode ser desfeita.',
+    'careerProfile.deleteEntryErrorTitle': 'Não foi possível eliminar a entrada',
+    'careerProfile.pasteText': 'Colar texto do CV',
+    'quickBuild.pageTitle': 'Cria o teu perfil de carreira',
+    'quickBuild.pageDescription': 'Escolhe como começar. Nada entra no teu perfil sem a tua confirmação.',
+    'quickBuild.modeLabel': 'Como criar o teu perfil',
+    'quickBuild.modeQuick': 'Criação rápida',
+    'quickBuild.modeQuickHint': 'Cola o que já tens e revê o que encontrarmos.',
+    'quickBuild.modeGuided': 'Entrevista guiada',
+    'quickBuild.modeGuidedHint': 'Responde a perguntas sobre um emprego de cada vez.',
+    'quickBuild.pasteTitle': 'Começa com o que já tens',
+    'quickBuild.pasteDescription': 'Cola o texto do teu CV ou notas sobre a tua carreira. Revês tudo antes de ser guardado.',
+    'quickBuild.pasteLabel': 'Cola aqui o texto sobre a tua carreira',
+    'quickBuild.tooLong': 'Este texto é demasiado longo.',
+    'quickBuild.read': 'Ler o meu texto',
+    'quickBuild.reading': 'A ler o teu texto...',
+    'quickBuild.stillReading': 'Ainda a ler. Textos longos podem demorar até um minuto.',
+    'quickBuild.reviewTitle': 'Revê o que encontrámos',
+    'quickBuild.reviewDescription': 'Corrige ou remove o que quiseres. Cada emprego precisa dos cinco campos.',
+    'quickBuild.job': 'Emprego {number}',
+    'quickBuild.remove': 'Remover',
+    'quickBuild.removeJob': 'Remover: {job}',
+    'quickBuild.sectionLabel': '{section} (um por linha)',
+    'quickBuild.confirm': 'Confirmar e guardar',
+    'quickBuild.editText': 'Voltar ao meu texto',
+    'quickBuild.textIsPortuguese': 'O teu texto está em português. Mudar para português?',
+    'quickBuild.textIsEnglish': 'O teu texto está em inglês. Mudar para inglês?',
+    'quickBuild.switchLanguage': 'Mudar',
+    'quickBuild.keepLanguage': 'Manter',
+    'quickBuild.emptyTitle': 'Não encontrámos empregos nem competências para adicionar',
+    'quickBuild.emptyDescription': 'Uma descrição geral do teu perfil não chega. Inclui pelo menos um emprego com empregador, cargo e datas, ou uma lista da tua educação, línguas ou competências. A entrevista guiada também te pode ajudar.',
+    'quickBuild.addByHand': 'Adicionar competências',
+    'quickBuild.doneTitle': 'Guardado no teu perfil',
+    'quickBuild.doneSaved': 'Itens adicionados: {count}.',
+    'quickBuild.doneSkipped': 'Já estavam no teu perfil e foram ignorados: {count}.',
+    'quickBuild.doneAlready': 'Este texto já tinha sido guardado. Faz alterações no teu Perfil de Carreira.',
+    'quickBuild.pasteMore': 'Colar outro texto',
+    'quickBuild.previewNote': 'A pré-visualização mostra o que já está no teu perfil.',
+    'quickBuild.fieldRequired': 'Preenche este campo.',
+    'quickBuild.fieldTooLong': 'Este texto é demasiado longo. O limite é de 1024 caracteres.',
+    'quickBuild.fieldStartDate': 'Usa o mês e o ano, por exemplo março de 2022.',
+    'quickBuild.fieldEndDate': 'Usa o mês e o ano, por exemplo março de 2022, ou "presente".',
+    'quickBuild.fieldDateOrder': 'A data de fim é anterior à data de início.',
+    'quickBuild.fieldDateRange': 'Verifica o ano.',
+    'quickBuild.errorFields': 'Alguns campos precisam de correção antes de guardar.',
+    'quickBuild.errorInProgress': 'O teu texto ainda está a ser lido. Tenta novamente daqui a pouco.',
+    'quickBuild.errorNotFound': 'Esta revisão já não está disponível. Volta ao teu texto e lê-o novamente.',
+    'quickBuild.errorInvalid': 'Não foi possível usar este texto. Verifica-o e tenta novamente.',
+    'quickBuild.errorUnavailable': 'Não funcionou. O teu texto continua aqui, tenta novamente daqui a pouco.',
     'careerInterview.title': 'Entrevista de Carreira',
-    'careerInterview.opening': 'Em que empresa ou organizacao trabalhaste mais recentemente?',
-    'careerInterview.openingNext': 'Vamos adicionar outro cargo. Em que empresa ou organizacao foi?',
-    'careerInterview.startNew': 'Comecar uma nova entrevista',
-    'careerInterview.agentTyping': 'O agente de carreira esta a escrever...',
+    'careerInterview.opening': 'Em que empresa ou organização trabalhaste mais recentemente?',
+    'careerInterview.openingNext': 'Vamos adicionar outro cargo. Em que empresa ou organização foi?',
+    'careerInterview.startNew': 'Começar uma nova entrevista',
+    'careerInterview.agentTyping': 'O agente de carreira está a escrever...',
     'careerInterview.listen': 'Ouvir',
     'careerInterview.stopListening': 'Parar',
-    'careerInterview.listenError': 'Nao foi possivel reproduzir esta mensagem',
+    'careerInterview.listenError': 'Não foi possível reproduzir esta mensagem',
     'careerInterview.progressFacts': '{count} de 5 dados recolhidos',
     'careerInterview.tabChat': 'Conversa',
-    'careerInterview.tabPreview': 'Pre-visualizacao',
-    'careerInterview.previewTitle': 'Pre-visualizacao do CV',
+    'careerInterview.tabPreview': 'Pré-visualização',
+    'careerInterview.previewTitle': 'Pré-visualização do CV',
     'careerInterview.previewUpdated': 'Atualizada',
-    'careerInterview.previewEmpty': 'O teu CV vai ganhar forma aqui a medida que respondes.',
+    'careerInterview.previewEmpty': 'O teu CV vai ganhar forma aqui à medida que o teu perfil cresce.',
     'careerInterview.previewPending': 'Por confirmar',
-    'careerInterview.previewNote': 'O bloco a tracejado so entra no teu perfil quando o confirmares.',
+    'careerInterview.previewNote': 'O bloco a tracejado só entra no teu perfil quando o confirmares.',
     'careerInterview.previewEdit': 'Editar o teu perfil',
-    'careerInterview.description':
-      'Responde a algumas perguntas sobre o teu historico profissional. Confirma cada proposta antes de entrar no teu perfil.',
-    'careerInterview.sendPlaceholder': 'Descreve a tua experiencia profissional...',
+    'careerInterview.sendPlaceholder': 'Descreve a tua experiência profissional...',
     'careerInterview.send': 'Enviar',
     'careerInterview.sending': 'A enviar...',
     'careerInterview.retry': 'Tentar novamente',
-    'careerInterview.startErrorTitle': 'Nao foi possivel iniciar a entrevista',
+    'careerInterview.startErrorTitle': 'Não foi possível iniciar a entrevista',
     'careerInterview.startErrorDescription': 'Tenta novamente.',
-    'careerInterview.agentUnavailableTitle': 'O agente de carreira esta indisponivel',
+    'careerInterview.agentUnavailableTitle': 'O agente de carreira está indisponível',
     'careerInterview.agentUnavailableDescription':
       'A tua mensagem foi guardada. Tenta novamente daqui a pouco.',
     'careerInterview.versionConflictTitle': 'A entrevista foi atualizada',
     'careerInterview.versionConflictDescription':
-      'A mostrar o estado mais recente. Reve e continua.',
+      'A mostrar o estado mais recente. Revê e continua.',
     'careerInterview.sessionErrorTitle': 'Algo correu mal',
     'careerInterview.sessionErrorDescription': 'Tenta novamente.',
-    'careerInterview.sessionExpiredTitle': 'Sessao expirada',
+    'careerInterview.sessionExpiredTitle': 'Sessão expirada',
     'careerInterview.sessionExpiredDescription':
-      'Inicia sessao novamente para continuar a entrevista.',
+      'Inicia sessão novamente para continuar a entrevista.',
     'careerInterview.cancel': 'Cancelar entrevista',
     'careerInterview.cancelTitle': 'Cancelar esta entrevista?',
     'careerInterview.cancelDescription':
-      'A tua experiencia confirmada fica no teu perfil. A conversa por terminar e descartada.',
+      'A tua experiência confirmada fica no teu perfil. A conversa por terminar é descartada.',
     'careerInterview.cancelConfirm': 'Sim, cancelar',
     'careerInterview.keepGoing': 'Continuar',
-    'careerInterview.proposalTitle': 'Reve esta proposta',
+    'careerInterview.proposalTitle': 'Revê esta proposta',
     'careerInterview.proposalDescription':
       'Confirma os detalhes antes de entrarem no teu perfil.',
     'careerInterview.accept': 'Aceitar',
     'careerInterview.edit': 'Editar',
     'careerInterview.reject': 'Rejeitar',
-    'careerInterview.saveEdited': 'Guardar alteracoes',
+    'careerInterview.saveEdited': 'Guardar alterações',
     'careerInterview.confirming': 'A guardar...',
-    'careerInterview.editHint': 'Os cinco campos sao obrigatorios.',
-    'careerInterview.factNotProvided': 'Nao indicado',
+    'careerInterview.editHint': 'Os cinco campos são obrigatórios.',
+    'careerInterview.factNotProvided': 'Não indicado',
     'careerInterview.fieldEmployer': 'Empregador',
     'careerInterview.fieldJobTitle': 'Cargo',
-    'careerInterview.fieldStartDate': 'Data de inicio',
+    'careerInterview.fieldStartDate': 'Data de início',
     'careerInterview.fieldEndDate': 'Data de fim',
     'careerInterview.fieldResponsibilities': 'Responsabilidades',
     'careerInterview.progressConfirmed': '{count} confirmadas',
-    'careerInterview.statusNotStarted': 'Nao iniciada',
+    'careerInterview.statusNotStarted': 'Não iniciada',
     'careerInterview.statusInProgress': 'Em curso',
-    'careerInterview.statusAwaitingConfirmation': 'A espera de confirmacao',
-    'careerInterview.statusCompleted': 'Concluida',
+    'careerInterview.statusAwaitingConfirmation': 'À espera de confirmação',
+    'careerInterview.statusCompleted': 'Concluída',
     'careerInterview.statusCancelled': 'Cancelada',
-    'careerInterview.completedNotice': 'Esta entrevista esta concluida.',
+    'careerInterview.completedNotice': 'Esta entrevista está concluída.',
     'careerInterview.cancelledNotice': 'Esta entrevista foi cancelada.',
     'careerInterview.viewProfile': 'Ver perfil',
     'careerInterview.backToProfile': 'Voltar ao perfil de carreira',
     'careerInterview.agentLabel': 'Agente de Carreira',
     'careerInterview.youLabel': 'Tu',
     'careerInterview.voiceMic': 'Usar voz',
-    'careerInterview.voiceStopRecording': 'Parar gravacao',
+    'careerInterview.voiceStopRecording': 'Parar gravação',
     'careerInterview.voiceRecording': 'A gravar',
     'careerInterview.voiceLiveTranscribing': 'A transcrever em direto enquanto falas...',
-    'careerInterview.voiceTranscribing': 'A transcrever a tua gravacao...',
+    'careerInterview.voiceTranscribing': 'A transcrever a tua gravação...',
     'careerInterview.voiceUnavailableUnsupported':
-      'A entrada por voz nao esta disponivel neste navegador. Podes continuar a escrever a tua resposta.',
+      'A entrada por voz não está disponível neste navegador. Podes continuar a escrever a tua resposta.',
     'careerInterview.voiceUnavailableDenied':
-      'O acesso ao microfone foi negado. Permite o acesso ao microfone nas definicoes do navegador para usares a entrada por voz, ou escreve a tua resposta.',
-    'careerInterview.voiceRepeatTitle': 'Nao consegui ouvir',
+      'O acesso ao microfone foi negado. Permite o acesso ao microfone nas definições do navegador para usares a entrada por voz, ou escreve a tua resposta.',
+    'careerInterview.voiceRepeatTitle': 'Não consegui ouvir',
     'careerInterview.voiceRepeatDescription':
       'Fala outra vez, um pouco mais devagar e mais perto do microfone.',
-    'careerInterview.voiceInputErrorTitle': 'Nao foi possivel usar essa gravacao',
+    'careerInterview.voiceInputErrorTitle': 'Não foi possível usar essa gravação',
     'careerInterview.voiceInputErrorDescription':
       'Tenta gravar outra vez, ou escreve a tua resposta.',
   },

@@ -437,6 +437,41 @@ export interface CareerCancelSessionRequest {
   expectedSessionVersion: number;
 }
 
+export type CareerTextImportExperience = Record<CareerFactField, string | null>;
+
+export interface CareerTextImportRequest {
+  text: string;
+  language: 'en' | 'pt';
+  idempotencyKey: string;
+}
+
+export interface CareerTextImportResponse {
+  importId: string;
+  status: 'PENDING_REVIEW' | 'CONFIRMED';
+  language: 'en' | 'pt' | null;
+  experiences: CareerTextImportExperience[];
+  sections: Record<CareerSectionKind, string[]>;
+  created: boolean;
+}
+
+export interface CareerConfirmTextImportRequest {
+  experiences: CareerTextImportExperience[];
+  sections: Record<CareerSectionKind, string[]>;
+}
+
+export interface CareerConfirmTextImportResponse {
+  importId: string;
+  status: string;
+  confirmedExperiences: number;
+  skippedDuplicates: number;
+  confirmedFacts: number;
+  originProposalIds: string[];
+  confirmedSections: number;
+  skippedSectionDuplicates: number;
+  sectionOriginProposalIds: string[];
+  replayed: boolean;
+}
+
 export interface CareerResumeImportRequest {
   resumeId: string;
   versionId?: string;

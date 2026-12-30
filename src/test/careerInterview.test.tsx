@@ -137,7 +137,7 @@ it('shows a job dashed until it is confirmed, then goes on to the next one', asy
   await screen.findByText(/Let us add another role/);
   // Same conversation, and a reload would not return to the finished session.
   expect(screen.getByText(ANSWER)).toBeTruthy();
-  expect(window.location.search).toBe('');
+  expect(window.location.search).toBe('?mode=guided');
   expect(api.callsTo('POST /career-profile/sessions')).toHaveLength(1);
 
   await send('Then at Fabrikam');

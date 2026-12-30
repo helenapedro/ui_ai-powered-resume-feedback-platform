@@ -172,6 +172,69 @@ export function installFakeApi() {
     return json(200, summary(session));
   };
 
+  /** What Quick Build finds in any text, and what happens to the next reads. */
+  const textImport = {
+    experiences: [] as Record<string, string | null>[],
+    sections: { education: [], training: [], languages: [], skills: [] } as Record<string, string[]>,
+    language: 'en',
+    outcomes: [] as ('inProgress' | 'agentDown')[],
+    confirmFieldErrors: null as Record<string, string> | null,
+    loseConfirmReply: false,
+  };
+  const imports = new Map<string, { id: string; confirmed: string | null }>();
+  const answerImport = (route: string, name: string, body: Record<string, unknown>): Response => {
+    if (route === 'POST /career-profile/import/text') {
+      const outcome = textImport.outcomes.shift();
+      if (outcome === 'inProgress') return failure(409, 'TEXT_IMPORT_IN_PROGRESS');
+      if (outcome === 'agentDown') return failure(503, 'AGENT_UNAVAILABLE');
+      const key = `${name}:${body.idempotencyKey}`;
+      const known = imports.get(key);
+      const row = known ?? { id: `import-${imports.size + 1}`, confirmed: null };
+      imports.set(key, row);
+      return json(201, {
+        importId: row.id,
+        status: row.confirmed ? 'CONFIRMED' : 'PENDING_REVIEW',
+        language: textImport.language,
+        experiences: textImport.experiences,
+        sections: textImport.sections,
+        created: !known,
+      });
+    }
+    const row = [...imports.values()].find((one) => route.includes(`/${one.id}/`));
+    if (!row) return failure(404, 'CAREER_TEXT_IMPORT_NOT_FOUND');
+    if (textImport.confirmFieldErrors) {
+      const fieldErrors = textImport.confirmFieldErrors;
+      textImport.confirmFieldErrors = null;
+      return json(400, { status: 400, code: 'VALIDATION_ERROR', message: '', details: { fieldErrors } });
+    }
+    const batch = JSON.stringify(body);
+    if (row.confirmed && row.confirmed !== batch) return failure(409, 'TEXT_IMPORT_ALREADY_CONFIRMED');
+    const experiences = body.experiences as Record<string, string>[];
+    const entries = Object.entries(body.sections as Record<string, string[]>).flatMap(
+      ([kind, own]) => own.map((entry) => [SECTION_CATEGORIES[kind], entry]),
+    );
+    if (!row.confirmed) {
+      experiences.forEach((facts, index) =>
+        Object.entries(facts).forEach(([key, value]) =>
+          addProfileItem(name, 'WORK_EXPERIENCE', key, value, `${row.id}-job-${index}`),
+        ),
+      );
+      entries.forEach(([category, entry]) => addProfileItem(name, category, 'entry', entry));
+      row.confirmed = batch;
+    }
+    if (textImport.loseConfirmReply) {
+      textImport.loseConfirmReply = false;
+      throw new TypeError('Failed to fetch');
+    }
+    return json(200, {
+      importId: row.id,
+      confirmedExperiences: experiences.length,
+      skippedDuplicates: 0,
+      confirmedSections: entries.length,
+      skippedSectionDuplicates: 0,
+    });
+  };
+
   ACCOUNTS.forEach((name) => say(addSession(name), 'AGENT', `question for ${name}`));
 
   const refused = new Set<string>();
@@ -221,6 +284,7 @@ export function installFakeApi() {
     const session = sessionRoute && sessions[name].find((one) => one.sessionId === sessionRoute[2]);
     if (session) return answerSession(name, session, sessionRoute[3], body);
 
+    if (route.startsWith('POST /career-profile/import/text')) return answerImport(route, name, body);
     if (route === 'POST /career-profile/sections') {
       const category = SECTION_CATEGORIES[String(body.section)];
       const entry = String(body.entry).trim();
@@ -295,6 +359,7 @@ export function installFakeApi() {
     answered,
     addProfileItem,
     turnOutcomes,
+    textImport,
     callsTo: (route: string) => calls.filter((call) => call.route === route),
     refuse: (token: string) => refused.add(token),
     /** Refuses one action to a signed-in account, as for the read-only demo. */

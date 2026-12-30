@@ -91,7 +91,7 @@ it('still signs out when the token itself is refused', async () => {
 });
 
 it('starts a new interview once, also under the double mount of StrictMode', async () => {
-  openApp('/career-profile/interview');
+  openApp('/career-profile/interview?mode=guided');
   await screen.findByText('question for alpha');
   expect((await composer()).disabled).toBe(false);
   expect(api.callsTo('POST /career-profile/sessions')).toHaveLength(1);

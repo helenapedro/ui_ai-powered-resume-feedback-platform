@@ -6,6 +6,8 @@ import type {
   CareerCancelSessionRequest,
   CareerConfirmationResponse,
   CareerConfirmProposalRequest,
+  CareerConfirmTextImportRequest,
+  CareerConfirmTextImportResponse,
   CareerCreateSectionEntryRequest,
   CareerExperienceResponse,
   CareerProfileResponse,
@@ -16,6 +18,8 @@ import type {
   CareerSessionResponse,
   CareerSubmitTurnRequest,
   CareerSynthesizeAudioRequest,
+  CareerTextImportRequest,
+  CareerTextImportResponse,
   CareerTranscribeAudioResponse,
   CareerTurnResponse,
   CareerUpdateExperienceRequest,
@@ -56,6 +60,20 @@ export const careerProfileService = {
     request: CareerResumeImportRequest,
   ): Promise<CareerResumeImportResponse> {
     return apiClient.post<CareerResumeImportResponse>('/career-profile/imports', request);
+  },
+
+  async importText(request: CareerTextImportRequest): Promise<CareerTextImportResponse> {
+    return apiClient.post<CareerTextImportResponse>('/career-profile/import/text', request);
+  },
+
+  async confirmTextImport(
+    importId: string,
+    request: CareerConfirmTextImportRequest,
+  ): Promise<CareerConfirmTextImportResponse> {
+    return apiClient.post<CareerConfirmTextImportResponse>(
+      `/career-profile/import/text/${importId}/confirmations`,
+      request,
+    );
   },
 
   async updateExperience(

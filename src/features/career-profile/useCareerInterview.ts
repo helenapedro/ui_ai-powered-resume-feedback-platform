@@ -681,7 +681,7 @@ export function useCareerInterview() {
         // The address may name the finished session. Without this, a reload
         // would go back to it.
         startAttemptedRef.current = true;
-        setSearchParams({}, { replace: true });
+        setSearchParams({ mode: 'guided' }, { replace: true });
         setSessionId(session.sessionId);
       },
       onError: (error) => reportError(error, 'Unable to start the interview.'),
