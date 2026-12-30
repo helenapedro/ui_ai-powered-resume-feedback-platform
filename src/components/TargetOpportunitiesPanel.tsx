@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { format } from 'date-fns';
+import { formatDate } from '@/lib/dates';
 import { BriefcaseBusiness, CheckCircle2, Circle, Loader2, Pencil, Plus, Target, Trash2, Upload, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -195,13 +195,13 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
         empty: 'Nenhuma oportunidade-alvo cadastrada.',
         createTitle: 'Adaptar para oportunidade',
         editTitle: 'Editar alvo',
-        createDescription: 'Capture a vaga, edital ou contexto para orientar uma versao direcionada.',
-        editDescription: 'Ajuste este alvo antes de iniciar a analise direcionada.',
-        sourceVersion: 'Versao base',
+        createDescription: 'Capture a vaga, edital ou contexto para orientar uma versão direcionada.',
+        editDescription: 'Ajuste este alvo antes de iniciar a análise direcionada.',
+        sourceVersion: 'Versão base',
         opportunityType: 'Tipo',
-        organization: 'Organizacao',
-        roleTitle: 'Cargo/titulo',
-        description: 'Descricao',
+        organization: 'Organização',
+        roleTitle: 'Cargo/título',
+        description: 'Descrição',
         requirements: 'Requisitos',
         notes: 'Notas',
         cancel: 'Cancelar',
@@ -209,9 +209,9 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
         created: 'Oportunidade criada',
         updated: 'Oportunidade atualizada',
         deleted: 'Oportunidade apagada',
-        createError: 'Nao foi possivel criar a oportunidade.',
-        updateError: 'Nao foi possivel atualizar a oportunidade.',
-        deleteError: 'Nao foi possivel apagar a oportunidade.',
+        createError: 'Não foi possível criar a oportunidade.',
+        updateError: 'Não foi possível atualizar a oportunidade.',
+        deleteError: 'Não foi possível apagar a oportunidade.',
         loading: 'Carregando oportunidades...',
         invalidTarget: 'Revise os detalhes do alvo antes de continuar.',
       }
@@ -330,7 +330,7 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
     <>
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle className="flex items-center gap-2 text-lg">
               <Target className="h-5 w-5" />
               {copy.title}
@@ -554,42 +554,42 @@ function TargetOpportunityItem({
 
   const copy = language === 'pt'
     ? {
-        fitScore: 'Aderencia',
+        fitScore: 'Aderência',
         matched: 'Requisitos cobertos',
         weak: 'Requisitos fracos',
         missing: 'Requisitos ausentes',
-        changes: 'Mudancas recomendadas',
+        changes: 'Mudanças recomendadas',
         positioning: 'Posicionamento',
         integrity: 'Alertas de integridade',
-        started: 'Analise direcionada iniciada',
-        startError: 'Nao foi possivel iniciar a analise direcionada',
-        failed: 'Analise direcionada falhou.',
-        queued: 'Analise direcionada na fila',
-        complete: 'Analise direcionada concluida',
-        start: 'Iniciar analise direcionada',
+        started: 'Análise direcionada iniciada',
+        startError: 'Não foi possível iniciar a análise direcionada',
+        failed: 'Análise direcionada falhou.',
+        queued: 'Análise direcionada na fila',
+        complete: 'Análise direcionada concluída',
+        start: 'Iniciar análise direcionada',
         retry: 'Tentar novamente',
-        uploadTargetedVersion: 'Enviar versao direcionada',
-        linkedVersions: 'Versoes direcionadas',
+        uploadTargetedVersion: 'Enviar versão direcionada',
+        linkedVersions: 'Versões direcionadas',
         compareVersion: 'Comparar com alvo',
-        comparisonQueued: 'Comparacao na fila',
-        comparisonComplete: 'Comparacao concluida',
-        comparisonStarted: 'Comparacao iniciada',
-        comparisonError: 'Nao foi possivel iniciar a comparacao',
-        alignmentScore: 'Aderencia da versao',
+        comparisonQueued: 'Comparação na fila',
+        comparisonComplete: 'Comparação concluída',
+        comparisonStarted: 'Comparação iniciada',
+        comparisonError: 'Não foi possível iniciar a comparação',
+        alignmentScore: 'Aderência da versão',
         addressed: 'Requisitos melhorados',
-        remaining: 'Edicoes restantes',
+        remaining: 'Edições restantes',
         completeTarget: 'Completar detalhes do alvo',
-        needsBetterTarget: 'Adicione uma descricao real e requisitos especificos antes de iniciar a IA.',
+        needsBetterTarget: 'Adicione uma descrição real e requisitos específicos antes de iniciar a IA.',
         targetStep: 'Alvo',
-        targetedVersionStep: 'Versao direcionada',
-        reviewStep: 'Revisao',
-        comparisonStep: 'Comparacao',
+        targetedVersionStep: 'Versão direcionada',
+        reviewStep: 'Revisão',
+        comparisonStep: 'Comparação',
         edit: 'Editar alvo',
         delete: 'Apagar alvo',
         deleteTitle: 'Apagar alvo?',
-        deleteDescription: 'Isto remove o alvo e qualquer historico de analise direcionada associado a ele.',
+        deleteDescription: 'Isto remove o alvo e qualquer histórico de análise direcionada associado a ele.',
         cancel: 'Cancelar',
-        noEvidence: 'Sem evidencia especifica.',
+        noEvidence: 'Sem evidência específica.',
       }
     : {
         fitScore: 'Fit score',
@@ -766,7 +766,7 @@ function TargetOpportunityItem({
         {sourceVersion && <Badge variant="outline">v{sourceVersion.versionNumber}</Badge>}
         {job && <Badge variant={job.status === 'FAILED' ? 'destructive' : 'outline'}>{STATUS_LABELS[job.status]}</Badge>}
         <span className="text-xs text-muted-foreground">
-          {format(new Date(opportunity.createdAt), 'MMM dd, yyyy')}
+          {formatDate(opportunity.createdAt, language)}
         </span>
       </div>
 

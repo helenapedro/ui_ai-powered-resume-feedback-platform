@@ -50,7 +50,7 @@ export function SharedLinksList({ links, isLoading, onRevoke, baseUrl }: SharedL
 
   const copy = language === 'pt'
     ? {
-        title: 'Revisoes partilhadas',
+        title: 'Revisões partilhadas',
         empty: 'Nenhum link ativo de partilha para este CV.',
         view: 'Ver',
         comment: 'Comentar',
@@ -62,7 +62,7 @@ export function SharedLinksList({ links, isLoading, onRevoke, baseUrl }: SharedL
         expires: 'Expira',
         copyLink: 'Copiar link',
         revokeTitle: 'Revogar link?',
-        revokeDescription: 'Pessoas com este link deixarao de conseguir aceder ao CV.',
+        revokeDescription: 'Pessoas com este link deixarão de conseguir aceder ao CV.',
         cancel: 'Cancelar',
         revoke: 'Revogar',
       }
@@ -150,12 +150,12 @@ export function SharedLinksList({ links, isLoading, onRevoke, baseUrl }: SharedL
                         <span>
                           {copy.created}{' '}
                           {link.createdAt && !isNaN(new Date(link.createdAt).getTime())
-                            ? format(new Date(link.createdAt), 'MM/dd/yyyy HH:mm')
+                            ? format(new Date(link.createdAt), language === 'pt' ? 'dd/MM/yyyy HH:mm' : 'MM/dd/yyyy HH:mm')
                             : copy.unknownDate}
                         </span>
                         {link.expiresAt && !isNaN(new Date(link.expiresAt).getTime()) && (
                           <span className="text-muted-foreground">
-                            | {copy.expires} {format(new Date(link.expiresAt), 'MM/dd/yyyy')}
+                            | {copy.expires} {format(new Date(link.expiresAt), language === 'pt' ? 'dd/MM/yyyy' : 'MM/dd/yyyy')}
                           </span>
                         )}
                       </div>

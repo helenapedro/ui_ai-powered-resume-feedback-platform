@@ -21,7 +21,7 @@ export function FeedbackLoadingState() {
   return (
     <div className="space-y-5">
       <Skeleton className="h-28 w-full rounded-[1.5rem]" />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-1">
         <Skeleton className="h-40 w-full rounded-[1.5rem]" />
         <Skeleton className="h-40 w-full rounded-[1.5rem]" />
       </div>
@@ -46,7 +46,7 @@ export function FeedbackMessageState({
 
   return (
     <div className={`rounded-[1.75rem] border p-6 shadow-sm sm:p-8 ${toneClasses}`}>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between xl:flex-col xl:items-start">
         <div className="max-w-2xl space-y-3">
           <p className={`text-xs font-semibold uppercase tracking-[0.24em] ${eyebrowClasses}`}>{eyebrow}</p>
           <h3 className="text-2xl font-semibold text-foreground">{title}</h3>
@@ -73,12 +73,12 @@ export function FeedbackProcessingState() {
 
   return (
     <div className="rounded-[1.75rem] border border-border/70 bg-background/85 p-6 shadow-sm sm:p-8">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between xl:flex-col xl:items-stretch">
         <div className="max-w-2xl space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
             {t('feedback.processingEyebrow')}
           </p>
-          <h3 className="text-2xl font-semibold text-foreground sm:text-3xl">
+          <h3 className="text-2xl font-semibold text-foreground sm:text-3xl xl:text-xl">
             {t('feedback.processingTitle')}
           </h3>
           <p className="text-sm leading-6 text-muted-foreground">

@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { formatDateTime } from '@/lib/dates';
 import type { ResumeVersion } from '@/types';
 import { PdfViewer } from '@/components/PdfViewer';
 import { Badge } from '@/components/ui/badge';
@@ -24,7 +24,7 @@ export function ResumePreviewCard({
   selectedVersionId,
   version,
 }: ResumePreviewCardProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   return (
     <Card className="overflow-hidden">
@@ -38,7 +38,7 @@ export function ResumePreviewCard({
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <Badge variant={isPreviewCurrent ? 'default' : 'secondary'}>{t('preview.version')} {version.versionNumber}</Badge>
               {isPreviewCurrent && <Badge variant="outline">{t('preview.current')}</Badge>}
-              <span>{format(new Date(version.createdAt), 'MMM dd, yyyy HH:mm')}</span>
+              <span>{formatDateTime(version.createdAt, language)}</span>
               <span className="truncate">{version.originalFilename}</span>
             </div>
           )}

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { History, FileText, Eye, Download, ChevronDown } from 'lucide-react';
-import { format } from 'date-fns';
+import { formatDateTime } from '@/lib/dates';
 import type { ResumeVersion } from '@/types';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -180,9 +180,11 @@ function VersionRow({
   previewLabel,
   versionLabel,
 }: VersionRowProps) {
+  const { language } = useLanguage();
+
   return (
     <div
-      className={`flex flex-col gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between ${
+      className={`flex flex-col gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between xl:flex-col xl:items-stretch ${
         isCurrent ? 'border-primary bg-primary/5' : ''
       }`}
     >
@@ -200,10 +202,10 @@ function VersionRow({
             )}
           </div>
           <p className="truncate text-xs text-muted-foreground">{version.originalFilename}</p>
-          <p className="text-xs text-muted-foreground">{format(new Date(version.createdAt), 'MMM dd, yyyy HH:mm')}</p>
+          <p className="text-xs text-muted-foreground">{formatDateTime(version.createdAt, language)}</p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-2 sm:justify-end xl:justify-start">
         <Button variant={isSelected ? 'default' : 'outline'} size="sm" onClick={() => onPreview?.(version.id)}>
           <Eye className="mr-1 h-3.5 w-3.5" />
           {previewLabel}
