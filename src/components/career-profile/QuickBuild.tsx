@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { CareerPreviewNote } from '@/components/career-profile/CareerPreviewNote';
 import { CareerResumePreview } from '@/components/career-profile/CareerResumePreview';
 import { QuickBuildReview } from '@/components/career-profile/QuickBuildReview';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,7 +19,18 @@ export function QuickBuild({ onGoGuided }: { onGoGuided: () => void }) {
   const { data: profile } = useCareerProfileQuery();
   const { data: currentUser } = useCurrentUserQuery();
   const [isLanguageKept, setIsLanguageKept] = useState(false);
+  // Lives and dies with this page, so it never reaches another account.
+  const [clearedText, setClearedText] = useState('');
   const { stage, batch, result } = quick;
+  const canUndoClear = !quick.text && clearedText !== '';
+  const reviewCount = batch
+    ? batch.experiences.length +
+      Object.values(batch.sections)
+        .flat()
+        .filter((entry) => entry.trim()).length
+    : 0;
+  const pending =
+    stage === 'review' && batch ? { jobs: batch.experiences, sections: batch.sections } : null;
   const isTooLong = quick.text.length > MAX_QUICK_BUILD_TEXT;
   const textLanguage = batch?.language ?? null;
   const offerLanguage =
@@ -61,6 +74,17 @@ export function QuickBuild({ onGoGuided }: { onGoGuided: () => void }) {
                   {quick.busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   {quick.busy ? t('quickBuild.reading') : t('quickBuild.read')}
                 </Button>
+                {/* One button, so that keyboard focus stays on it. */}
+                <Button
+                  variant="outline"
+                  disabled={quick.busy !== null || (!quick.text && !canUndoClear)}
+                  onClick={() => {
+                    setClearedText(quick.text);
+                    quick.setText(canUndoClear ? clearedText : '');
+                  }}
+                >
+                  {t(canUndoClear ? 'quickBuild.undoClear' : 'quickBuild.clear')}
+                </Button>
                 {quick.isWaiting ? (
                   <p role="status" className="text-sm text-muted-foreground">
                     {t('quickBuild.stillReading')}
@@ -73,7 +97,12 @@ export function QuickBuild({ onGoGuided }: { onGoGuided: () => void }) {
           {stage === 'review' && batch ? (
             <>
               <div className="space-y-1">
-                <h2 className="text-lg font-semibold">{t('quickBuild.reviewTitle')}</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-semibold">{t('quickBuild.reviewTitle')}</h2>
+                  <Badge variant="secondary">
+                    {t('quickBuild.reviewCount', { count: reviewCount })}
+                  </Badge>
+                </div>
                 <p className="text-sm text-muted-foreground">{t('quickBuild.reviewDescription')}</p>
               </div>
               {offerLanguage && textLanguage ? (
@@ -158,15 +187,20 @@ export function QuickBuild({ onGoGuided }: { onGoGuided: () => void }) {
 
       {/* Below the form an empty sheet is only something to scroll past. */}
       <aside
-        className={`min-w-0 space-y-3 self-start ${profile?.items.length ? '' : 'hidden xl:block'}`}
+        className={`min-w-0 space-y-3 self-start xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:overflow-y-auto xl:pr-1 ${
+          profile?.items.length || pending ? '' : 'hidden xl:block'
+        }`}
       >
         <CareerResumePreview
           name={currentUser?.fullName?.trim() || null}
           summary={profile?.summary ?? null}
           items={profile?.items ?? []}
-          pendingFacts={null}
+          pending={pending}
         />
-        <p className="text-xs text-muted-foreground">{t('quickBuild.previewNote')}</p>
+        <CareerPreviewNote
+          note={t(pending ? 'quickBuild.previewPendingNote' : 'quickBuild.previewNote')}
+          canCreateResume={Boolean(profile?.items.length)}
+        />
       </aside>
     </div>
   );

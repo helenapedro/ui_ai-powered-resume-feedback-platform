@@ -15,9 +15,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { CareerFactChecklist } from '@/components/career-profile/CareerFactChecklist';
 import { CareerInterviewComposer } from '@/components/career-profile/CareerInterviewComposer';
 import { CareerInterviewProgress } from '@/components/career-profile/CareerInterviewProgress';
 import { CareerInterviewThread } from '@/components/career-profile/CareerInterviewThread';
+import { CareerPreviewNote } from '@/components/career-profile/CareerPreviewNote';
 import { CareerResumePreview } from '@/components/career-profile/CareerResumePreview';
 import { useCurrentUserQuery } from '@/features/career-profile/queries';
 import {
@@ -209,6 +211,10 @@ export function GuidedInterview() {
             <div className={`min-w-0 ${tab === 'preview' ? 'hidden xl:block' : ''}`}>
               <Card>
                 <CardContent className="space-y-6 p-4 sm:p-6">
+                  {/* A proposal lists the same five facts itself. */}
+                  {pendingFacts && !interview.pendingProposal ? (
+                    <CareerFactChecklist facts={pendingFacts} />
+                  ) : null}
                   {interview.isSessionLoading && interview.messages.length === 0 ? (
                     <div className="flex items-center justify-center py-16">
                       <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -283,17 +289,12 @@ export function GuidedInterview() {
                 name={currentUser?.fullName?.trim() || null}
                 summary={interview.profile?.summary ?? null}
                 items={interview.profile?.items ?? []}
-                pendingFacts={pendingFacts}
+                pending={pendingFacts ? { jobs: [pendingFacts] } : null}
               />
-              <p className="text-xs text-muted-foreground">
-                {t('careerInterview.previewNote')}{' '}
-                <Link
-                  to="/career-profile"
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {t('careerInterview.previewEdit')}
-                </Link>
-              </p>
+              <CareerPreviewNote
+                note={t('careerInterview.previewNote')}
+                canCreateResume={Boolean(interview.profile?.items.length)}
+              />
             </aside>
           </div>
         </>

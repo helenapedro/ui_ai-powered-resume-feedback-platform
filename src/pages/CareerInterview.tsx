@@ -1,9 +1,9 @@
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ClipboardPaste, MessagesSquare } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ClipboardPaste, MessagesSquare } from 'lucide-react';
+import { CareerNav } from '@/components/career-profile/CareerNav';
 import { GuidedInterview } from '@/components/career-profile/GuidedInterview';
 import { QuickBuild } from '@/components/career-profile/QuickBuild';
 import { Header } from '@/components/Header';
-import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const MODES = [
@@ -39,12 +39,7 @@ export default function CareerInterview() {
     <div className="min-h-dvh bg-muted/40">
       <Header />
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:py-10">
-        <Button asChild variant="ghost" size="sm" className="mb-4">
-          <Link to="/career-profile">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {t('careerInterview.backToProfile')}
-          </Link>
-        </Button>
+        <CareerNav />
         <div className="mb-6 space-y-2">
           <h1 className="text-2xl font-bold">{t('quickBuild.pageTitle')}</h1>
           <p className="text-sm text-muted-foreground">{t('quickBuild.pageDescription')}</p>

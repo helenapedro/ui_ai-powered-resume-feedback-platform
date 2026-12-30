@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 export type AppLanguage = 'en' | 'pt';
 
@@ -250,6 +250,25 @@ export type TranslationKey =
   | 'history.older'
   | 'history.preview'
   | 'history.download'
+  | 'careerNav.label'
+  | 'careerNav.build'
+  | 'careerNav.profile'
+  | 'careerNav.resumes'
+  | 'careerNav.confirmedCount'
+  | 'careerProfile.filterLabel'
+  | 'careerProfile.filterAll'
+  | 'careerProfile.sectionEmpty'
+  | 'careerProfile.experienceOptional'
+  | 'careerResumes.omitted'
+  | 'careerResumes.experienceOptional'
+  | 'quickBuild.clear'
+  | 'quickBuild.undoClear'
+  | 'quickBuild.reviewCount'
+  | 'quickBuild.previewPendingNote'
+  | 'careerInterview.factsTitle'
+  | 'careerInterview.factKnown'
+  | 'careerInterview.factMissing'
+  | 'careerInterview.voiceReviewHint'
   | 'careerProfile.title'
   | 'careerProfile.description'
   | 'careerProfile.emptyTitle'
@@ -435,7 +454,6 @@ export type TranslationKey =
   | 'careerInterview.completedNotice'
   | 'careerInterview.cancelledNotice'
   | 'careerInterview.viewProfile'
-  | 'careerInterview.backToProfile'
   | 'careerInterview.agentLabel'
   | 'careerInterview.youLabel'
   | 'careerInterview.voiceMic'
@@ -700,6 +718,25 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'history.older': 'Older versions',
     'history.preview': 'Preview',
     'history.download': 'Download',
+    'careerNav.label': 'Career pages',
+    'careerNav.build': 'Build profile',
+    'careerNav.profile': 'Career Profile',
+    'careerNav.resumes': 'Resumes',
+    'careerNav.confirmedCount': '{count} confirmed on your profile',
+    'careerProfile.filterLabel': 'Show one section',
+    'careerProfile.filterAll': 'All',
+    'careerProfile.sectionEmpty': 'Nothing here yet.',
+    'careerProfile.experienceOptional': 'No work experience? Education, training, languages or skills are enough to create a resume.',
+    'careerResumes.omitted': 'Left out of the PDF because they are empty: {sections}.',
+    'careerResumes.experienceOptional': 'You can create a resume without work experience.',
+    'quickBuild.clear': 'Clear text',
+    'quickBuild.undoClear': 'Undo clear',
+    'quickBuild.reviewCount': '{count} to review',
+    'quickBuild.previewPendingNote': 'What is dashed joins your profile only when you confirm it.',
+    'careerInterview.factsTitle': 'What we know about this job',
+    'careerInterview.factKnown': '(collected)',
+    'careerInterview.factMissing': '(still to ask)',
+    'careerInterview.voiceReviewHint': 'What you say is written here for you to check. Nothing is sent until you press Send.',
     'careerProfile.title': 'Career Profile',
     'careerProfile.description': 'Your confirmed work history, education, training, languages, and skills.',
     'careerProfile.emptyTitle': 'No confirmed experience yet',
@@ -901,7 +938,6 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.completedNotice': 'This interview is complete.',
     'careerInterview.cancelledNotice': 'This interview was cancelled.',
     'careerInterview.viewProfile': 'View profile',
-    'careerInterview.backToProfile': 'Back to career profile',
     'careerInterview.agentLabel': 'Career Agent',
     'careerInterview.youLabel': 'You',
     'careerInterview.voiceMic': 'Use voice',
@@ -1169,6 +1205,25 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'history.older': 'Versões antigas',
     'history.preview': 'Pré-visualizar',
     'history.download': 'Descarregar',
+    'careerNav.label': 'Páginas de carreira',
+    'careerNav.build': 'Criar perfil',
+    'careerNav.profile': 'Perfil de Carreira',
+    'careerNav.resumes': 'CVs',
+    'careerNav.confirmedCount': '{count} confirmados no teu perfil',
+    'careerProfile.filterLabel': 'Mostrar uma secção',
+    'careerProfile.filterAll': 'Todas',
+    'careerProfile.sectionEmpty': 'Ainda não há nada aqui.',
+    'careerProfile.experienceOptional': 'Não tens experiência profissional? A educação, a formação, as línguas ou as competências chegam para criar um CV.',
+    'careerResumes.omitted': 'Ficam fora do PDF porque estão vazias: {sections}.',
+    'careerResumes.experienceOptional': 'Podes criar um CV sem experiência profissional.',
+    'quickBuild.clear': 'Limpar texto',
+    'quickBuild.undoClear': 'Repor texto',
+    'quickBuild.reviewCount': '{count} por rever',
+    'quickBuild.previewPendingNote': 'O que está a tracejado só entra no teu perfil quando o confirmares.',
+    'careerInterview.factsTitle': 'O que já sabemos sobre este emprego',
+    'careerInterview.factKnown': '(recolhido)',
+    'careerInterview.factMissing': '(por perguntar)',
+    'careerInterview.voiceReviewHint': 'O que disseres fica escrito aqui para reveres. Nada é enviado até carregares em Enviar.',
     'careerProfile.title': 'Perfil de Carreira',
     'careerProfile.description': 'O teu histórico profissional, educação, formação, línguas e competências confirmados.',
     'careerProfile.emptyTitle': 'Ainda não há experiência confirmada',
@@ -1372,7 +1427,6 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.completedNotice': 'Esta entrevista está concluída.',
     'careerInterview.cancelledNotice': 'Esta entrevista foi cancelada.',
     'careerInterview.viewProfile': 'Ver perfil',
-    'careerInterview.backToProfile': 'Voltar ao perfil de carreira',
     'careerInterview.agentLabel': 'Agente de Carreira',
     'careerInterview.youLabel': 'Tu',
     'careerInterview.voiceMic': 'Usar voz',
@@ -1406,6 +1460,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const stored = window.localStorage.getItem('resume-feedback-language');
     return stored === 'pt' ? 'pt' : 'en';
   });
+
+  // Tells browsers and screen readers which language the page is in.
+  useEffect(() => {
+    document.documentElement.lang = language === 'pt' ? 'pt-PT' : 'en';
+  }, [language]);
 
   const setLanguage = useCallback((nextLanguage: AppLanguage) => {
     setLanguageState(nextLanguage);

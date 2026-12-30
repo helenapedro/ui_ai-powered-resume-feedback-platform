@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
-import { CAREER_SECTION_KINDS } from '@/lib/career-profile';
+import { CAREER_SECTION_KINDS, CAREER_SECTION_TITLES } from '@/lib/career-profile';
 import type { QuickBuildBatch } from '@/lib/quick-build-draft';
 import type { CareerFactField, CareerSectionKind } from '@/types';
 
@@ -16,13 +16,6 @@ const FIELDS: { field: CareerFactField; label: TranslationKey }[] = [
   { field: 'end_date', label: 'careerInterview.fieldEndDate' },
   { field: 'responsibilities', label: 'careerInterview.fieldResponsibilities' },
 ];
-
-const SECTION_TITLES: Record<CareerSectionKind, TranslationKey> = {
-  education: 'careerProfile.sectionEducation',
-  training: 'careerProfile.sectionTraining',
-  languages: 'careerProfile.sectionLanguages',
-  skills: 'careerProfile.sectionSkills',
-};
 
 interface QuickBuildReviewProps {
   batch: QuickBuildBatch;
@@ -124,7 +117,7 @@ export function QuickBuildReview({
       {CAREER_SECTION_KINDS.filter((kind) => batch.sections[kind].length > 0).map((kind) =>
         control(
           `${baseId}-${kind}`,
-          t('quickBuild.sectionLabel', { section: t(SECTION_TITLES[kind]) }),
+          t('quickBuild.sectionLabel', { section: t(CAREER_SECTION_TITLES[kind]) }),
           batch.sections[kind].join('\n'),
           // Kept as typed: trimming here would swallow spaces and new lines.
           (value) =>

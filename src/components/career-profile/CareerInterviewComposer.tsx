@@ -118,6 +118,9 @@ export function CareerInterviewComposer({
           {t('careerInterview.voiceTranscribing')}
         </p>
       ) : null}
+      {voiceStatus === 'ready' && !disabled && !isRecording && !isTranscribing ? (
+        <p className="text-xs text-muted-foreground">{t('careerInterview.voiceReviewHint')}</p>
+      ) : null}
       {voiceStatus !== 'ready' && !isRecording && !isTranscribing ? (
         <p className="text-xs text-muted-foreground">
           {voiceStatus === 'denied'
