@@ -11,6 +11,7 @@ import type {
   CareerCreateSectionEntryRequest,
   CareerExperienceResponse,
   CareerProfileResponse,
+  CareerResumeGenerationResponse,
   CareerResumeImportRequest,
   CareerResumeImportResponse,
   CareerSectionEntryResponse,
@@ -54,6 +55,17 @@ export const careerProfileService = {
 
   async getProfile(): Promise<CareerProfileResponse> {
     return apiClient.get<CareerProfileResponse>('/career-profile');
+  },
+
+  /** Returns the running job when there is one, instead of a second one. */
+  async generateResume(language: 'en' | 'pt'): Promise<CareerResumeGenerationResponse> {
+    return apiClient.post<CareerResumeGenerationResponse>('/career-profile/resume', { language });
+  },
+
+  async getResumeGeneration(jobId: string): Promise<CareerResumeGenerationResponse> {
+    return apiClient.get<CareerResumeGenerationResponse>(
+      `/career-profile/resume/generations/${jobId}`,
+    );
   },
 
   async importFromResume(

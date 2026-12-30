@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Briefcase, Loader2, Plus, Upload } from 'lucide-react';
+import { Briefcase, FileText, Loader2, Plus, Upload } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { CareerExperienceCard } from '@/components/career-profile/CareerExperienceCard';
 import { CareerSectionCard } from '@/components/career-profile/CareerSectionCard';
@@ -53,10 +53,20 @@ export default function CareerProfile() {
     <div className="min-h-screen bg-muted/40">
       <Header />
       <main className="container max-w-3xl py-10 px-4">
-        <div className="mb-8 space-y-2">
-          <h1 className="text-2xl font-bold">{t('careerProfile.title')}</h1>
-          {displayName ? <p className="text-lg font-medium">{displayName}</p> : null}
-          <p className="text-sm text-muted-foreground">{t('careerProfile.description')}</p>
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold">{t('careerProfile.title')}</h1>
+            {displayName ? <p className="text-lg font-medium">{displayName}</p> : null}
+            <p className="text-sm text-muted-foreground">{t('careerProfile.description')}</p>
+          </div>
+          {data?.items.length ? (
+            <Button asChild>
+              <Link to="/career-profile/resumes">
+                <FileText className="mr-2 h-4 w-4" />
+                {t('careerResumes.title')}
+              </Link>
+            </Button>
+          ) : null}
         </div>
 
         {/* A failed refresh keeps the page, and with it any unsaved text. */}
