@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 export type AppLanguage = 'en' | 'pt';
 
@@ -251,7 +251,7 @@ export type TranslationKey =
   | 'history.preview'
   | 'history.download'
   | 'careerNav.label'
-  | 'careerNav.interviews'
+  | 'careerNav.build'
   | 'careerNav.profile'
   | 'careerNav.resumes'
   | 'careerNav.confirmedCount'
@@ -719,7 +719,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'history.preview': 'Preview',
     'history.download': 'Download',
     'careerNav.label': 'Career pages',
-    'careerNav.interviews': 'Interviews',
+    'careerNav.build': 'Build profile',
     'careerNav.profile': 'Career Profile',
     'careerNav.resumes': 'Resumes',
     'careerNav.confirmedCount': '{count} confirmed on your profile',
@@ -1206,7 +1206,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'history.preview': 'Pré-visualizar',
     'history.download': 'Descarregar',
     'careerNav.label': 'Páginas de carreira',
-    'careerNav.interviews': 'Entrevistas',
+    'careerNav.build': 'Criar perfil',
     'careerNav.profile': 'Perfil de Carreira',
     'careerNav.resumes': 'CVs',
     'careerNav.confirmedCount': '{count} confirmados no teu perfil',
@@ -1460,6 +1460,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const stored = window.localStorage.getItem('resume-feedback-language');
     return stored === 'pt' ? 'pt' : 'en';
   });
+
+  // Tells browsers and screen readers which language the page is in.
+  useEffect(() => {
+    document.documentElement.lang = language === 'pt' ? 'pt-PT' : 'en';
+  }, [language]);
 
   const setLanguage = useCallback((nextLanguage: AppLanguage) => {
     setLanguageState(nextLanguage);

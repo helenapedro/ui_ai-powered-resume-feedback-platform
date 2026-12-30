@@ -6,7 +6,7 @@ import { useCareerProfileQuery } from '@/features/career-profile/queries';
 import { countCareerEntries } from '@/lib/career-profile';
 
 const PAGES = [
-  { path: '/career-profile/interview', icon: MessagesSquare, label: 'careerNav.interviews' },
+  { path: '/career-profile/interview', icon: MessagesSquare, label: 'careerNav.build' },
   { path: '/career-profile', icon: ListChecks, label: 'careerNav.profile' },
   { path: '/career-profile/resumes', icon: FileText, label: 'careerNav.resumes' },
 ] as const;

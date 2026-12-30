@@ -35,7 +35,7 @@ it('links the three career pages and counts a job once', async () => {
 
   await user.click((await nav()).getByRole('link', { name: 'Resumes' }));
   await screen.findByRole('button', { name: 'Create PDF' });
-  await user.click((await nav()).getByRole('link', { name: 'Interviews' }));
+  await user.click((await nav()).getByRole('link', { name: 'Build profile' }));
   await screen.findByLabelText('Paste your career text here');
   expect(api.callsTo('POST /career-profile/sessions')).toHaveLength(0);
 });
@@ -43,7 +43,7 @@ it('links the three career pages and counts a job once', async () => {
 it('keeps the open interview when its own link is used', async () => {
   openApp(interviewOf('alpha'));
   await screen.findByText('question for alpha');
-  await user.click((await nav()).getByRole('link', { name: 'Interviews' }));
+  await user.click((await nav()).getByRole('link', { name: 'Build profile' }));
   expect(window.location.search).toBe('?sessionId=alpha-session');
   expect(screen.getByText('question for alpha')).toBeTruthy();
 });
@@ -159,6 +159,14 @@ it('shows the new parts in Portuguese', async () => {
   api.addProfileItem('alpha', 'SKILL', 'entry', 'Primeiros socorros', 'p-skill');
   openApp('/career-profile');
   await screen.findByRole('button', { name: 'Todas (1)' });
-  expect(screen.getByRole('link', { name: 'Entrevistas' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Criar perfil' })).toBeTruthy();
   expect(screen.getAllByText('Ainda não há nada aqui.')).toHaveLength(3);
+});
+
+it('tells the browser which language the page is in', async () => {
+  localStorage.setItem('resume-feedback-language', 'pt');
+  openApp('/career-profile');
+  await waitFor(() => expect(document.documentElement.lang).toBe('pt-PT'));
+  await user.click(screen.getAllByText('EN')[0]);
+  await waitFor(() => expect(document.documentElement.lang).toBe('en'));
 });
