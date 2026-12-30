@@ -126,7 +126,7 @@ function AuthPage() {
         previewTitle: 'Contexto num só lugar',
         previewDescription: 'Pré-visualização, download, comentários e histórico ficam juntos.',
         shareTitle: 'Partilha controlada',
-        shareDescription: 'Crie links de revisao, controle acesso e revogue quando necessário.',
+        shareDescription: 'Crie links de revisão, controle acesso e revogue quando necessário.',
         careerTitle: 'Crie o seu perfil de carreira',
         careerDescription: 'Ainda não tem um CV? Responda a algumas perguntas e o agente cria o seu perfil por si.',
         careerIntro: 'Ainda não tem um CV? ',

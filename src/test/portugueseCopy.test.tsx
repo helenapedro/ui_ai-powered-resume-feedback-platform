@@ -94,3 +94,14 @@ it('lets a visitor without an account change the language of a shared CV', async
   await clickButton('Idioma');
   await screen.findByText('Shared Resume');
 });
+
+it.each([
+  ['/privacy', 'Última atualização: 13 de junho de 2026'],
+  ['/terms', 'Última atualização: 13 de junho de 2026'],
+  ['/featured', 'Projeto em destaque'],
+  ['/nowhere', 'Página não encontrada'],
+])('shows %s in Portuguese', async (path, text) => {
+  localStorage.removeItem('token');
+  openApp(path);
+  await screen.findByText(text);
+});

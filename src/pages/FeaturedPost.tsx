@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const LINKEDIN_EMBED_URL =
   'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7462595076766982145';
@@ -9,6 +10,8 @@ const LINKEDIN_POST_URL =
   'https://www.linkedin.com/feed/update/urn:li:ugcPost:7462595076766982145/';
 
 export default function FeaturedPost() {
+  const { t } = useLanguage();
+
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--muted)/0.22))]">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -20,7 +23,7 @@ export default function FeaturedPost() {
           <Button asChild variant="ghost" className="gap-2">
             <Link to="/about">
               <ArrowLeft className="h-4 w-4" />
-              Back to About
+              {t('featured.back')}
             </Link>
           </Button>
         </div>
@@ -31,18 +34,17 @@ export default function FeaturedPost() {
           <div className="rounded-[2rem] border bg-background/95 p-6 shadow-sm sm:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="space-y-3">
-                <p className="text-sm font-semibold uppercase tracking-[0.22em] text-primary">Featured Project</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.22em] text-primary">{t('featured.eyebrow')}</p>
                 <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-                  LinkedIn post about the Handshake AI Showcase feature
+                  {t('featured.title')}
                 </h1>
                 <p className="max-w-3xl text-base leading-7 text-muted-foreground">
-                  This post shares the project recognition in the Handshake AI Showcase and explains the product
-                  direction behind version-aware AI resume feedback.
+                  {t('featured.description')}
                 </p>
               </div>
               <Button asChild variant="outline" className="gap-2">
                 <a href={LINKEDIN_POST_URL} target="_blank" rel="noreferrer">
-                  Open on LinkedIn
+                  {t('featured.open')}
                   <ExternalLink className="h-4 w-4" />
                 </a>
               </Button>
@@ -51,7 +53,7 @@ export default function FeaturedPost() {
             <div className="mt-8 overflow-hidden rounded-[1.5rem] border bg-muted/20">
               <iframe
                 src={LINKEDIN_EMBED_URL}
-                title="LinkedIn post embed"
+                title={t('featured.embedTitle')}
                 className="h-[1677px] w-full"
                 allowFullScreen
               />

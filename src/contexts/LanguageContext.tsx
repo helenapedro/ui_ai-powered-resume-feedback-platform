@@ -137,6 +137,14 @@ export type TranslationKey =
   | 'details.shareError'
   | 'details.revokeError'
   | 'details.cancel'
+  | 'notFound.message'
+  | 'notFound.home'
+  | 'featured.back'
+  | 'featured.eyebrow'
+  | 'featured.title'
+  | 'featured.description'
+  | 'featured.open'
+  | 'featured.embedTitle'
   | 'profile.loadErrorTitle'
   | 'profile.loadErrorDescription'
   | 'profile.noChangesTitle'
@@ -573,6 +581,14 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.shareError': 'Unable to create share link',
     'details.revokeError': 'Unable to revoke link',
     'details.cancel': 'Cancel',
+    'notFound.message': 'Oops! Page not found',
+    'notFound.home': 'Return to Home',
+    'featured.back': 'Back to About',
+    'featured.eyebrow': 'Featured Project',
+    'featured.title': 'LinkedIn post about the Handshake AI Showcase feature',
+    'featured.description': 'This post shares the project recognition in the Handshake AI Showcase and explains the product direction behind version-aware AI resume feedback.',
+    'featured.open': 'Open on LinkedIn',
+    'featured.embedTitle': 'LinkedIn post embed',
     'profile.loadErrorTitle': 'Unable to load profile',
     'profile.loadErrorDescription': 'We could not load your profile data.',
     'profile.noChangesTitle': 'No changes',
@@ -1028,6 +1044,14 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.shareError': 'Não foi possível criar o link de partilha',
     'details.revokeError': 'Não foi possível revogar o link',
     'details.cancel': 'Cancelar',
+    'notFound.message': 'Página não encontrada',
+    'notFound.home': 'Voltar ao início',
+    'featured.back': 'Voltar a Sobre',
+    'featured.eyebrow': 'Projeto em destaque',
+    'featured.title': 'Publicação no LinkedIn sobre o destaque no Handshake AI Showcase',
+    'featured.description': 'Esta publicação partilha o reconhecimento do projeto no Handshake AI Showcase e explica a direção do produto: feedback de IA que acompanha as versões do CV.',
+    'featured.open': 'Abrir no LinkedIn',
+    'featured.embedTitle': 'Publicação do LinkedIn',
     'profile.loadErrorTitle': 'Não foi possível carregar o perfil',
     'profile.loadErrorDescription': 'Não conseguimos carregar os dados do seu perfil.',
     'profile.noChangesTitle': 'Sem alterações',

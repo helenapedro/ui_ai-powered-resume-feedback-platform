@@ -16,7 +16,7 @@ type LegalSection = {
   body: string[];
 };
 
-const updatedAt = 'June 13, 2026';
+const updatedAt = { en: 'June 13, 2026', pt: '13 de junho de 2026' };
 
 const content: Record<LegalPageType, Record<'en' | 'pt', {
   eyebrow: string;
@@ -30,7 +30,7 @@ const content: Record<LegalPageType, Record<'en' | 'pt', {
       eyebrow: 'Privacy',
       title: 'Privacy Policy',
       intro: 'This policy explains how Resume Feedback handles personal data when you create an account, upload resumes, request AI feedback, manage comments, or share review links.',
-      updated: `Last updated: ${updatedAt}`,
+      updated: `Last updated: ${updatedAt.en}`,
       sections: [
         {
           title: 'Data we collect',
@@ -80,51 +80,51 @@ const content: Record<LegalPageType, Record<'en' | 'pt', {
     },
     pt: {
       eyebrow: 'Privacidade',
-      title: 'Politica de Privacidade',
-      intro: 'Esta politica explica como o Resume Feedback trata dados pessoais quando voce cria uma conta, carrega CVs, solicita feedback de IA, gere comentarios ou partilha links de revisao.',
-      updated: `Ultima atualizacao: ${updatedAt}`,
+      title: 'Política de Privacidade',
+      intro: 'Esta política explica como o Resume Feedback trata dados pessoais quando você cria uma conta, carrega CVs, solicita feedback de IA, gere comentários ou partilha links de revisão.',
+      updated: `Última atualização: ${updatedAt.pt}`,
       sections: [
         {
           title: 'Dados que recolhemos',
           body: [
-            'Dados de conta, como email, hash da palavra-passe, estado de login, identificadores do login com Google, papel, data de criacao e ultimo login.',
-            'Dados de perfil, como nome completo, telefone, bio e imagem de perfil quando voce decide fornece-los.',
-            'Dados de CV, como PDFs carregados, nomes de ficheiro, tamanho, tipo de conteudo, checksums, texto extraido para analise, historico de versoes, comentarios e configuracoes de links de partilha.',
-            'Dados tecnicos e de seguranca, como endereco IP, user-agent, eventos de auditoria de acesso, dados de sessao JWT, preferencia de idioma e preferencias de CVs fixados.',
+            'Dados de conta, como email, hash da palavra-passe, estado de login, identificadores do login com Google, papel, data de criação e último login.',
+            'Dados de perfil, como nome completo, telefone, bio e imagem de perfil quando você decide fornecê-los.',
+            'Dados de CV, como PDFs carregados, nomes de ficheiro, tamanho, tipo de conteúdo, checksums, texto extraído para análise, histórico de versões, comentários e configurações de links de partilha.',
+            'Dados técnicos e de segurança, como endereço IP, user-agent, eventos de auditoria de acesso, dados de sessão JWT, preferência de idioma e preferências de CVs fixados.',
           ],
         },
         {
           title: 'Como usamos os dados',
           body: [
-            'Usamos os dados para autenticacao, upload e pre-visualizacao de CVs, historico de versoes, feedback de IA, comparacao de progresso, comentarios, partilha controlada, gestao de conta, seguranca, prevencao de abuso, depuracao e suporte.',
-            'Quando voce carrega um CV, o sistema pode extrair texto do PDF e enviar trechos relevantes a um provedor de IA para gerar feedback e analise de progresso entre versoes.',
+            'Usamos os dados para autenticação, upload e pré-visualização de CVs, histórico de versões, feedback de IA, comparação de progresso, comentários, partilha controlada, gestão de conta, segurança, prevenção de abuso, depuração e suporte.',
+            'Quando você carrega um CV, o sistema pode extrair texto do PDF e enviar trechos relevantes a um provedor de IA para gerar feedback e análise de progresso entre versões.',
           ],
         },
         {
-          title: 'Fornecedores de servico',
+          title: 'Fornecedores de serviço',
           body: [
-            'A plataforma pode usar fornecedores de infraestrutura e servicos, como hospedagem, bases de dados, AWS S3 para armazenamento de ficheiros, Google Identity Services para login com Google, provedores de IA como OpenAI, Azure OpenAI ou Google Gemini, e servicos de grounding/pesquisa como Azure AI Search quando ativados.',
-            'Pre-visualizacoes ou downloads de CVs partilhados podem usar URLs temporarias de armazenamento quando os ficheiros estao no S3.',
+            'A plataforma pode usar fornecedores de infraestrutura e serviços, como hospedagem, bases de dados, AWS S3 para armazenamento de ficheiros, Google Identity Services para login com Google, provedores de IA como OpenAI, Azure OpenAI ou Google Gemini, e serviços de grounding/pesquisa como Azure AI Search quando ativados.',
+            'Pré-visualizações ou downloads de CVs partilhados podem usar URLs temporárias de armazenamento quando os ficheiros estão no S3.',
           ],
         },
         {
-          title: 'Partilha e links publicos',
+          title: 'Partilha e links públicos',
           body: [
-            'Quando voce cria um link de partilha, qualquer pessoa com o link pode visualizar o CV partilhado de acordo com as permissoes, expiracao, configuracao de download e limite de usos definidos por voce.',
-            'O acesso por link pode ser auditado com tipo de evento, sucesso ou falha, endereco IP, user-agent, timestamp e informacoes relacionadas ao CV.',
+            'Quando você cria um link de partilha, qualquer pessoa com o link pode visualizar o CV partilhado de acordo com as permissões, expiração, configuração de download e limite de usos definidos por você.',
+            'O acesso por link pode ser auditado com tipo de evento, sucesso ou falha, endereço IP, user-agent, timestamp e informações relacionadas ao CV.',
           ],
         },
         {
-          title: 'Retencao e eliminacao',
+          title: 'Retenção e eliminação',
           body: [
-            'Voce pode desativar ou eliminar a conta na area de perfil. A desativacao bloqueia o acesso enquanto os dados sao mantidos para possivel reativacao.',
-            'A eliminacao da conta remove os CVs de sua propriedade e ficheiros relacionados quando possivel, elimina artefatos de IA relacionados e anonimiza comentarios historicos feitos por voce em CVs de outros usuarios para preservar a integridade da discussao.',
+            'Você pode desativar ou eliminar a conta na área de perfil. A desativação bloqueia o acesso enquanto os dados são mantidos para possível reativação.',
+            'A eliminação da conta remove os CVs de sua propriedade e ficheiros relacionados quando possível, elimina artefatos de IA relacionados e anonimiza comentários históricos feitos por você em CVs de outros usuários para preservar a integridade da discussão.',
           ],
         },
         {
           title: 'Suas escolhas',
           body: [
-            'Voce pode evitar carregar informacoes sensiveis que nao sejam necessarias para a revisao do CV, revogar links de partilha, eliminar CVs, atualizar dados de perfil, desativar a conta ou solicitar eliminacao da conta.',
+            'Você pode evitar carregar informações sensíveis que não sejam necessárias para a revisão do CV, revogar links de partilha, eliminar CVs, atualizar dados de perfil, desativar a conta ou solicitar eliminação da conta.',
             'Para pedidos de privacidade, contacte feedback@hmpedro.com.',
           ],
         },
@@ -136,7 +136,7 @@ const content: Record<LegalPageType, Record<'en' | 'pt', {
       eyebrow: 'Terms',
       title: 'Terms of Service',
       intro: 'These terms describe the rules for using Resume Feedback and the responsibilities that apply when you upload resumes, request AI feedback, and share review links.',
-      updated: `Last updated: ${updatedAt}`,
+      updated: `Last updated: ${updatedAt.en}`,
       sections: [
         {
           title: 'Use of the service',
@@ -190,50 +190,50 @@ const content: Record<LegalPageType, Record<'en' | 'pt', {
     },
     pt: {
       eyebrow: 'Termos',
-      title: 'Termos de Servico',
-      intro: 'Estes termos descrevem as regras de uso do Resume Feedback e as responsabilidades aplicaveis quando voce carrega CVs, solicita feedback de IA e partilha links de revisao.',
-      updated: `Ultima atualizacao: ${updatedAt}`,
+      title: 'Termos de Serviço',
+      intro: 'Estes termos descrevem as regras de uso do Resume Feedback e as responsabilidades aplicáveis quando você carrega CVs, solicita feedback de IA e partilha links de revisão.',
+      updated: `Última atualização: ${updatedAt.pt}`,
       sections: [
         {
-          title: 'Uso do servico',
+          title: 'Uso do serviço',
           body: [
-            'O Resume Feedback ajuda usuarios a organizar versoes de CV, gerar feedback assistido por IA, comparar progresso e recolher comentarios de revisores.',
-            'Voce e responsavel pelas informacoes que carrega, pelas pessoas com quem partilha links e pelos comentarios ou conteudos enviados pelo servico.',
+            'O Resume Feedback ajuda usuários a organizar versões de CV, gerar feedback assistido por IA, comparar progresso e recolher comentários de revisores.',
+            'Você é responsável pelas informações que carrega, pelas pessoas com quem partilha links e pelos comentários ou conteúdos enviados pelo serviço.',
           ],
         },
         {
           title: 'Contas e acesso',
           body: [
-            'Voce deve fornecer informacoes corretas da conta e manter suas credenciais de acesso seguras.',
-            'Voce pode criar, revogar, expirar ou limitar links de partilha. Qualquer pessoa com um link valido pode acessar o CV partilhado conforme as permissoes desse link.',
+            'Você deve fornecer informações corretas da conta e manter suas credenciais de acesso seguras.',
+            'Você pode criar, revogar, expirar ou limitar links de partilha. Qualquer pessoa com um link válido pode acessar o CV partilhado conforme as permissões desse link.',
           ],
         },
         {
-          title: 'Conteudo carregado',
+          title: 'Conteúdo carregado',
           body: [
-            'Carregue apenas CVs que voce tem direito de processar e partilhar. Nao carregue documentos ilegais, nocivos ou sem relacao com CVs.',
-            'Voce autoriza a plataforma a armazenar, processar, pre-visualizar, extrair texto e analisar ficheiros carregados conforme necessario para fornecer o servico.',
+            'Carregue apenas CVs que você tem direito de processar e partilhar. Não carregue documentos ilegais, nocivos ou sem relação com CVs.',
+            'Você autoriza a plataforma a armazenar, processar, pré-visualizar, extrair texto e analisar ficheiros carregados conforme necessário para fornecer o serviço.',
           ],
         },
         {
           title: 'Feedback de IA',
           body: [
-            'O feedback de IA e gerado automaticamente e pode ser incompleto, impreciso ou inadequado para seus objetivos profissionais especificos.',
-            'O servico nao garante entrevistas, emprego, aprovacao de recruiters ou aconselhamento profissional. Revise as sugestoes antes de confiar nelas.',
+            'O feedback de IA é gerado automaticamente e pode ser incompleto, impreciso ou inadequado para seus objetivos profissionais específicos.',
+            'O serviço não garante entrevistas, emprego, aprovação de recruiters ou aconselhamento profissional. Revise as sugestões antes de confiar nelas.',
           ],
         },
         {
-          title: 'Uso aceitavel',
+          title: 'Uso aceitável',
           body: [
-            'Nao tente contornar controles de acesso, abusar de links publicos, fazer scraping, sobrecarregar a API, carregar ficheiros maliciosos, passar-se por outras pessoas ou usar a plataforma para atividade ilegal.',
-            'Podemos restringir, suspender ou remover acesso quando necessario para proteger o servico, usuarios ou conteudo partilhado.',
+            'Não tente contornar controles de acesso, abusar de links públicos, fazer scraping, sobrecarregar a API, carregar ficheiros maliciosos, passar-se por outras pessoas ou usar a plataforma para atividade ilegal.',
+            'Podemos restringir, suspender ou remover acesso quando necessário para proteger o serviço, usuários ou conteúdo partilhado.',
           ],
         },
         {
-          title: 'Disponibilidade e mudancas',
+          title: 'Disponibilidade e mudanças',
           body: [
-            'O servico pode mudar, ficar indisponivel ou conter defeitos. Funcionalidades podem ser alteradas ou removidas conforme o produto evolui.',
-            'Estes termos podem ser atualizados conforme o servico muda. O uso continuo apos atualizacoes significa aceitacao dos termos revisados.',
+            'O serviço pode mudar, ficar indisponível ou conter defeitos. Funcionalidades podem ser alteradas ou removidas conforme o produto evolui.',
+            'Estes termos podem ser atualizados conforme o serviço muda. O uso contínuo após atualizações significa aceitação dos termos revisados.',
           ],
         },
         {
