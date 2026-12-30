@@ -1,6 +1,5 @@
 import { apiClient } from './api';
 import { sessionService } from './session';
-import type { User } from '@/types';
 
 interface AuthResponse {
   accessToken: string;
@@ -29,7 +28,7 @@ export const authService = {
   },
 
   logout(): void {
-    sessionService.clearToken();
+    sessionService.signOut();
   },
 
   getToken(): string | null {
@@ -45,43 +44,16 @@ export const authService = {
   },
 };
 
+/**
+ * The current session stays until the new one arrives, so a mistyped password
+ * signs nobody out, here or in another tab.
+ */
 async function authenticate(endpoint: string, data: unknown): Promise<AuthResponse> {
-  sessionService.clearToken();
-  const response = await apiClient.post<AuthResponse>(endpoint, data);
+  const response = await apiClient.postAnonymous<AuthResponse>(endpoint, data);
 
   if (response.accessToken) {
-    sessionService.setToken(response.accessToken, getUserFromToken(response.accessToken));
+    sessionService.setToken(response.accessToken);
   }
 
   return response;
-}
-
-function getUserFromToken(token: string): Pick<User, 'id' | 'email' | 'isAdmin'> | null {
-  const payloadPart = token.split('.')[1];
-
-  if (!payloadPart) {
-    return null;
-  }
-
-  try {
-    const normalized = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
-    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
-    const payload = JSON.parse(atob(padded)) as {
-      sub?: string;
-      email?: string;
-      role?: string;
-    };
-
-    if (!payload.sub || !payload.email) {
-      return null;
-    }
-
-    return {
-      id: payload.sub,
-      email: payload.email,
-      isAdmin: payload.role === 'ADMIN',
-    };
-  } catch {
-    return null;
-  }
 }

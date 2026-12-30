@@ -22,7 +22,13 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { LegalLinks } from '@/components/LegalLinks';
 import handshakeFeaturedImage from '../../docs/project-images/handshake_featured.png';
 
+/** Rebuilt when the account changes: it shows the current account's profile. */
 export default function Auth() {
+  const { accountEpoch } = useAuth();
+  return <AuthPage key={accountEpoch} />;
+}
+
+function AuthPage() {
   const { language, setLanguage } = useLanguage();
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get('redirect') || DEFAULT_REDIRECT;

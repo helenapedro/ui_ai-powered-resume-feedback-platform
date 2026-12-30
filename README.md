@@ -279,6 +279,12 @@ Run lint:
 npm run lint
 ```
 
+Run tests (they never call a real backend):
+
+```bash
+npm test
+```
+
 ## Available Scripts
 
 ```json
@@ -287,7 +293,8 @@ npm run lint
   "build": "vite build",
   "build:dev": "vite build --mode development",
   "lint": "eslint .",
-  "preview": "vite preview"
+  "preview": "vite preview",
+  "test": "vitest run"
 }
 ```
 

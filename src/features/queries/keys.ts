@@ -1,3 +1,5 @@
+import type { QueryKey } from '@tanstack/react-query';
+
 export const queryKeys = {
   resumes: {
     all: ['resumes'] as const,
@@ -32,3 +34,11 @@ export const queryKeys = {
   },
   currentUser: ['current-user'] as const,
 };
+
+/**
+ * True for data that belongs to the signed-in account. Only the public part
+ * of a share link does not: it is the same for everyone, signed in or not.
+ */
+export function isAccountQuery(queryKey: QueryKey): boolean {
+  return queryKey[0] !== 'shared-resume' || queryKey.length > 2;
+}

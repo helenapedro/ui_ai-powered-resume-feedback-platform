@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '@/contexts/useAuth';
+import { getInterviewDraft, setInterviewDraft } from '@/lib/interview-draft';
 import { ApiError } from '@/services/api-errors';
 import { careerProfileService } from '@/services/career-profile';
 import {
@@ -21,8 +23,6 @@ export const CAREER_INTERVIEW_MAX_MESSAGE_LENGTH = 4000;
 
 /** The browser stop is the duration control; the server cap is 120 s / 10 MB. */
 export const CAREER_VOICE_MAX_RECORD_SECONDS = 120;
-
-const DRAFT_STORAGE_KEY = 'career-interview-draft';
 
 export type CareerInterviewActionErrorKind =
   | 'conflict'
@@ -152,13 +152,8 @@ export function useCareerInterview() {
   // exactly as before and starts a new session on mount.
   const initialSessionId = searchParams.get('sessionId');
   const [sessionId, setSessionId] = useState<string | null>(initialSessionId);
-  const [draft, setDraftState] = useState<string>(() => {
-    try {
-      return window.sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? '';
-    } catch {
-      return '';
-    }
-  });
+  const userId = useAuth().user?.id;
+  const [draft, setDraftState] = useState<string>(() => getInterviewDraft(userId));
   const [actionError, setActionError] = useState<CareerInterviewActionError | null>(null);
   const [isRetrying, setIsRetrying] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -179,6 +174,10 @@ export function useCareerInterview() {
   // same text. A changed text is a new intent and gets a fresh key.
   const pendingSendRef = useRef<{ key: string; text: string } | null>(null);
   const startAttemptedRef = useRef(false);
+
+  // False once the page is gone, for example because another account took
+  // over. Audio that arrives later must not be played, recorded, or sent.
+  const isMountedRef = useRef(true);
 
   // Live transcription pieces. The recognizer is separate from the
   // MediaRecorder: it only fills the draft while recording, and the
@@ -257,27 +256,15 @@ export function useCareerInterview() {
   const isConfirming = confirmMutation.isPending;
   const isCancelling = cancelMutation.isPending;
 
-  const setDraft = useCallback((value: string) => {
-    setDraftState(value);
-    try {
-      if (value) {
-        window.sessionStorage.setItem(DRAFT_STORAGE_KEY, value);
-      } else {
-        window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-      }
-    } catch {
-      // Draft persistence is best effort; the composer still works without it.
-    }
-  }, []);
+  const setDraft = useCallback(
+    (value: string) => {
+      setDraftState(value);
+      setInterviewDraft(userId, value);
+    },
+    [userId],
+  );
 
-  const clearDraft = useCallback(() => {
-    setDraftState('');
-    try {
-      window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-    } catch {
-      // Nothing to do when storage is unavailable.
-    }
-  }, []);
+  const clearDraft = useCallback(() => setDraft(''), [setDraft]);
 
   const refetchSession = sessionQuery.refetch;
   const reportError = useCallback(
@@ -329,6 +316,7 @@ export function useCareerInterview() {
       try {
         stopPlayback();
         const bytes = await careerProfileService.synthesizeAudio(sessionId, { text });
+        if (!isMountedRef.current) return;
         const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
         audioUrlRef.current = url;
         const audio = new Audio(url);
@@ -449,6 +437,10 @@ export function useCareerInterview() {
     navigator.mediaDevices
       .getUserMedia({ audio: true })
       .then((stream) => {
+        if (!isMountedRef.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         recorderChunksRef.current = [];
         const recorder = mimeType
           ? new MediaRecorder(stream, { mimeType })
@@ -566,7 +558,9 @@ export function useCareerInterview() {
 
   // Never leave a recorder, a recognizer, a stream, or an audio URL behind.
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       clearRecordingTimers();
       stopLiveTranscription();
       const recorder = recorderRef.current;

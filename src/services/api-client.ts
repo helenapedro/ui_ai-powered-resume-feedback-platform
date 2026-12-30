@@ -2,10 +2,6 @@ import { buildApiUrl } from './api-config';
 import { parseApiError, throwApiError } from './api-errors';
 import { sessionService } from './session';
 
-function getAuthToken(): string | null {
-  return sessionService.getToken();
-}
-
 function buildHeaders(options: RequestInit, token: string | null): HeadersInit {
   const headers: HeadersInit = {
     ...options.headers,
@@ -44,8 +40,11 @@ function shouldLogApiError(code?: string) {
 }
 
 class ApiClient {
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const token = getAuthToken();
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {},
+    token = sessionService.getToken()
+  ): Promise<T> {
     const headers = buildHeaders(options, token);
     const response = await fetch(buildApiUrl(endpoint), { ...options, headers });
 
@@ -56,7 +55,7 @@ class ApiClient {
         console.error(`[API Error] traceId: ${errorData.traceId} | ${errorData.code} | ${endpoint}`);
       }
 
-      throwApiError(response, errorData);
+      throwApiError(response, errorData, token);
     }
 
     return parseResponseBody<T>(response);
@@ -71,6 +70,11 @@ class ApiClient {
       method: 'POST',
       body: data instanceof FormData ? data : JSON.stringify(data),
     });
+  }
+
+  /** For signing in: the call must not carry the token of a current session. */
+  async postAnonymous<T>(endpoint: string, data: unknown): Promise<T> {
+    return this.request<T>(endpoint, { method: 'POST', body: JSON.stringify(data) }, null);
   }
 
   async put<T>(endpoint: string, data?: unknown): Promise<T> {

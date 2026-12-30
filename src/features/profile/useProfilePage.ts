@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, ty
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { sessionService } from '@/services/session';
 import { userService, type UpdateProfileRequest, type UserProfile } from '@/services/users';
 import { optimizeAvatarFile } from '@/features/profile/avatar-utils';
 
@@ -120,6 +121,7 @@ export function useProfilePage() {
       return;
     }
 
+    const isAccountReplaced = sessionService.watchAccount();
     setIsUploadingAvatar(true);
     try {
       let fileToUpload = file;
@@ -128,6 +130,8 @@ export function useProfilePage() {
       } catch {
         fileToUpload = file;
       }
+
+      if (isAccountReplaced()) return;
 
       if (fileToUpload.size > MAX_AVATAR_SIZE_BYTES) {
         toast({
@@ -170,9 +174,11 @@ export function useProfilePage() {
   };
 
   const handleDeactivateAccount = async () => {
+    const isAccountReplaced = sessionService.watchAccount();
     setIsDeactivatingAccount(true);
     try {
       await userService.deactivateMe();
+      if (isAccountReplaced()) return;
       logout();
       toast({
         title: 'Account deactivated',
@@ -191,9 +197,11 @@ export function useProfilePage() {
   };
 
   const handleDeleteAccount = async () => {
+    const isAccountReplaced = sessionService.watchAccount();
     setIsDeletingAccount(true);
     try {
       await userService.deleteMe();
+      if (isAccountReplaced()) return;
       logout();
       toast({
         title: 'Account deleted',

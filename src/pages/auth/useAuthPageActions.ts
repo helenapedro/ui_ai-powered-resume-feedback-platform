@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { userService } from '@/services/users';
-import { authService } from '@/services/auth';
+import { sessionService } from '@/services/session';
 import type { AuthTaskMessages } from './constants';
 import { getFormValue, getRegisterValidationError } from './utils';
 
@@ -14,7 +14,7 @@ type UseAuthPageActionsParams = {
 export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const { login, register, loginWithGoogle } = useAuth();
+  const { login, register, loginWithGoogle, reactivate } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -66,8 +66,10 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
     const googleName = decodeGoogleName(idToken);
     if (!googleName) return;
 
+    const isAccountReplaced = sessionService.watchAccount();
     try {
       const me = await userService.getMe();
+      if (isAccountReplaced()) return;
       if (!me.fullName || !me.fullName.trim()) {
         await userService.updateMe({ fullName: googleName });
       }
@@ -148,14 +150,14 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
       const email = getFormValue(formData, 'email');
       const password = getFormValue(formData, 'password');
 
-      await runAuthTask(async () => { await authService.reactivate({ email, password }); }, {
+      await runAuthTask(() => reactivate(email, password), {
         successTitle: 'Account reactivated',
         successDescription: 'Your account has been successfully reactivated.',
         errorTitle: 'Reactivation failed',
         fallbackError: 'Unable to reactivate your account.',
       });
     },
-    [runAuthTask]
+    [reactivate, runAuthTask]
   );
 
   return {
