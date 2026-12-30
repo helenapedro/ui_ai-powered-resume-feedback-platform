@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
-import { ArrowLeft, Download, Eye, FileText, Loader2 } from 'lucide-react';
+import { Download, Eye, FileText, Loader2 } from 'lucide-react';
+import { CareerNav } from '@/components/career-profile/CareerNav';
 import { CareerResumePreview } from '@/components/career-profile/CareerResumePreview';
 import { Header } from '@/components/Header';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -12,6 +13,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useCareerProfileQuery, useCurrentUserQuery } from '@/features/career-profile/queries';
 import { useResumeGeneration } from '@/features/career-profile/useResumeGeneration';
 import { useToast } from '@/hooks/use-toast';
+import {
+  CAREER_SECTION_KINDS,
+  CAREER_SECTION_TITLES,
+  careerSectionEntries,
+  groupCareerProfileItems,
+} from '@/lib/career-profile';
 import { resumeService } from '@/services/resumes';
 import { sessionService } from '@/services/session';
 import type { CareerProfileResponse } from '@/types';
@@ -25,12 +32,7 @@ export default function CareerResumes() {
     <div className="min-h-dvh bg-muted/40">
       <Header />
       <main className="mx-auto max-w-[1200px] px-4 py-6 sm:py-10">
-        <Button asChild variant="ghost" size="sm" className="mb-4">
-          <Link to="/career-profile">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {t('careerInterview.backToProfile')}
-          </Link>
-        </Button>
+        <CareerNav />
         <div className="mb-6 space-y-2">
           <h1 className="text-2xl font-bold">{t('careerResumes.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('careerResumes.description')}</p>
@@ -81,6 +83,14 @@ function CreateResume({ profile }: { profile: CareerProfileResponse }) {
   const generation = useResumeGeneration(profile);
   const { done } = generation;
   const name = currentUser?.fullName?.trim() || null;
+  const hasExperience = groupCareerProfileItems(profile.items).length > 0;
+  const filled = new Set(careerSectionEntries(profile.items).map((entry) => entry.kind));
+  const omitted = [
+    ...(hasExperience ? [] : [t('careerProfile.workExperience')]),
+    ...CAREER_SECTION_KINDS.filter((kind) => !filled.has(kind)).map((kind) =>
+      t(CAREER_SECTION_TITLES[kind]),
+    ),
+  ];
 
   const download = async () => {
     const token = sessionService.getToken();
@@ -103,6 +113,13 @@ function CreateResume({ profile }: { profile: CareerProfileResponse }) {
             <h2 className="text-lg font-semibold">{t('careerResumes.createTitle')}</h2>
             <p className="text-sm text-muted-foreground">{t('careerResumes.createDescription')}</p>
           </div>
+
+          {omitted.length > 0 ? (
+            <div className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
+              <p>{t('careerResumes.omitted', { sections: omitted.join(', ') })}</p>
+              {hasExperience ? null : <p>{t('careerResumes.experienceOptional')}</p>}
+            </div>
+          ) : null}
 
           {currentUser && !name ? (
             <Alert>
@@ -202,7 +219,7 @@ function CreateResume({ profile }: { profile: CareerProfileResponse }) {
           name={name}
           summary={profile.summary}
           items={profile.items}
-          pendingFacts={null}
+          pending={null}
         />
         <p className="text-xs text-muted-foreground">
           {t('careerResumes.previewNote')}{' '}

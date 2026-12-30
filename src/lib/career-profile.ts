@@ -1,3 +1,4 @@
+import type { TranslationKey } from '@/contexts/LanguageContext';
 import type { CareerProfileItemResponse, CareerSectionKind } from '@/types';
 
 export interface CareerExperience {
@@ -24,6 +25,13 @@ export const CAREER_SECTION_KINDS: CareerSectionKind[] = [
   'languages',
   'skills',
 ];
+
+export const CAREER_SECTION_TITLES: Record<CareerSectionKind, TranslationKey> = {
+  education: 'careerProfile.sectionEducation',
+  training: 'careerProfile.sectionTraining',
+  languages: 'careerProfile.sectionLanguages',
+  skills: 'careerProfile.sectionSkills',
+};
 
 const CATEGORY_TO_SECTION: Record<string, CareerSectionKind> = {
   EDUCATION: 'education',
@@ -87,4 +95,9 @@ export function careerSectionEntries(items: CareerProfileItemResponse[]): Career
       ? [{ originProposalId: item.originProposalId, kind, entry: item.factValue }]
       : [];
   });
+}
+
+/** Jobs and section entries on the profile. A job counts once, not once per field. */
+export function countCareerEntries(items: CareerProfileItemResponse[]): number {
+  return groupCareerProfileItems(items).length + careerSectionEntries(items).length;
 }

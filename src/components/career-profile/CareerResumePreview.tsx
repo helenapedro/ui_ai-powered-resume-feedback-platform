@@ -1,7 +1,8 @@
 import { Card } from '@/components/ui/card';
-import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   CAREER_SECTION_KINDS,
+  CAREER_SECTION_TITLES,
   careerSectionEntries,
   groupCareerProfileItems,
   responsibilityLines,
@@ -14,13 +15,6 @@ type PreviewJob = {
   startDate?: string;
   endDate?: string;
   responsibilities?: string;
-};
-
-const SECTION_TITLES: Record<CareerSectionKind, TranslationKey> = {
-  education: 'careerProfile.sectionEducation',
-  training: 'careerProfile.sectionTraining',
-  languages: 'careerProfile.sectionLanguages',
-  skills: 'careerProfile.sectionSkills',
 };
 
 function Job({ job }: { job: PreviewJob }) {
@@ -49,33 +43,54 @@ function Job({ job }: { job: PreviewJob }) {
 const headingClass =
   'mt-6 border-b border-primary/60 pb-1 text-xs font-bold uppercase tracking-wider text-primary';
 
+/** What was found but is not confirmed yet. Jobs are facts by field key. */
+export interface PendingCareerFacts {
+  jobs: Partial<Record<string, string | null>>[];
+  sections?: Partial<Record<CareerSectionKind, string[]>>;
+}
+
+const pendingClass = 'mt-3 rounded-md border-2 border-dashed border-primary/40 bg-muted/50 p-3';
+
 interface CareerResumePreviewProps {
   name: string | null;
   summary: string | null;
   items: CareerProfileItemResponse[];
-  /** Facts of the job being discussed, by field key. Not confirmed yet. */
-  pendingFacts: Record<string, string> | null;
+  pending: PendingCareerFacts | null;
 }
 
 /**
- * The confirmed profile laid out as a resume, plus the job being discussed,
- * dashed until it is confirmed. What is missing stays missing.
+ * The confirmed profile laid out as a resume, plus what is still being
+ * reviewed, dashed until it is confirmed. What is missing stays missing.
  */
-export function CareerResumePreview({ name, summary, items, pendingFacts }: CareerResumePreviewProps) {
+export function CareerResumePreview({ name, summary, items, pending }: CareerResumePreviewProps) {
   const { t } = useLanguage();
   const experiences = groupCareerProfileItems(items);
   const entries = careerSectionEntries(items);
-  const pending: PreviewJob | null =
-    pendingFacts && Object.values(pendingFacts).some(Boolean)
-      ? {
-          employer: pendingFacts.employer,
-          jobTitle: pendingFacts.job_title,
-          startDate: pendingFacts.start_date,
-          endDate: pendingFacts.end_date,
-          responsibilities: pendingFacts.responsibilities,
-        }
-      : null;
-  const isEmpty = !summary && !pending && experiences.length === 0 && entries.length === 0;
+  const pendingJobs: PreviewJob[] = (pending?.jobs ?? [])
+    .filter((facts) => Object.values(facts).some((value) => value?.trim()))
+    .map((facts) => ({
+      employer: facts.employer ?? undefined,
+      jobTitle: facts.job_title ?? undefined,
+      startDate: facts.start_date ?? undefined,
+      endDate: facts.end_date ?? undefined,
+      responsibilities: facts.responsibilities ?? undefined,
+    }));
+  const sections = CAREER_SECTION_KINDS.map((kind) => {
+    const own = entries.filter((item) => item.kind === kind);
+    // The server skips an entry the profile already has, so it is not news.
+    const known = new Set(own.map((item) => item.entry.trim().toLowerCase()));
+    const found = (pending?.sections?.[kind] ?? [])
+      .map((entry) => entry.trim())
+      .filter((entry) => entry && !known.has(entry.toLowerCase()));
+    return { kind, own, found };
+  }).filter(({ own, found }) => own.length > 0 || found.length > 0);
+  const isEmpty =
+    !summary && pendingJobs.length === 0 && experiences.length === 0 && sections.length === 0;
+  const pendingLabel = (
+    <p className="mb-1 text-xs font-medium text-muted-foreground">
+      {t('careerInterview.previewPending')}
+    </p>
+  );
 
   return (
     <Card
@@ -101,7 +116,7 @@ export function CareerResumePreview({ name, summary, items, pendingFacts }: Care
         </>
       ) : null}
 
-      {pending || experiences.length > 0 ? (
+      {pendingJobs.length > 0 || experiences.length > 0 ? (
         <h3 className={headingClass}>{t('careerProfile.workExperience')}</h3>
       ) : null}
       {experiences.map((experience) => (
@@ -109,31 +124,35 @@ export function CareerResumePreview({ name, summary, items, pendingFacts }: Care
           <Job job={experience} />
         </article>
       ))}
-      {pending ? (
-        <article
-          data-testid="preview-pending"
-          className="mt-3 rounded-md border-2 border-dashed border-primary/40 bg-muted/50 p-3"
-        >
-          <p className="mb-1 text-xs font-medium text-muted-foreground">
-            {t('careerInterview.previewPending')}
-          </p>
-          <Job job={pending} />
+      {pendingJobs.map((job, index) => (
+        <article key={index} data-testid="preview-pending" className={pendingClass}>
+          {pendingLabel}
+          <Job job={job} />
         </article>
-      ) : null}
+      ))}
 
-      {CAREER_SECTION_KINDS.map((kind) => {
-        const own = entries.filter((item) => item.kind === kind);
-        return own.length > 0 ? (
-          <section key={kind}>
-            <h3 className={headingClass}>{t(SECTION_TITLES[kind])}</h3>
+      {sections.map(({ kind, own, found }) => (
+        <section key={kind}>
+          <h3 className={headingClass}>{t(CAREER_SECTION_TITLES[kind])}</h3>
+          {own.length > 0 ? (
             <ul className="mt-2 list-disc space-y-1 break-words pl-5 text-sm">
               {own.map((item) => (
                 <li key={item.originProposalId}>{item.entry}</li>
               ))}
             </ul>
-          </section>
-        ) : null;
-      })}
+          ) : null}
+          {found.length > 0 ? (
+            <div data-testid="preview-pending" className={pendingClass}>
+              {pendingLabel}
+              <ul className="list-disc space-y-1 break-words pl-5 text-sm">
+                {found.map((entry, index) => (
+                  <li key={index}>{entry}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      ))}
     </Card>
   );
 }

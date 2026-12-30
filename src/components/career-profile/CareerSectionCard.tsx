@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -203,14 +204,19 @@ export function CareerSectionCard({ kind, entries }: CareerSectionCardProps) {
   return (
     <Card>
       <CardContent className="space-y-3 p-6">
-        <h2 className="text-lg font-semibold leading-tight">{title}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-semibold leading-tight">{title}</h2>
+          <Badge variant="secondary">{entries.length}</Badge>
+        </div>
         {entries.length > 0 ? (
           <ul className="space-y-1">
             {entries.map((item) => (
               <SectionEntryRow key={item.originProposalId} item={item} />
             ))}
           </ul>
-        ) : null}
+        ) : (
+          <p className="text-sm text-muted-foreground">{t('careerProfile.sectionEmpty')}</p>
+        )}
         <form onSubmit={add} className="flex flex-wrap items-center gap-2">
           <Input
             value={newEntry}
