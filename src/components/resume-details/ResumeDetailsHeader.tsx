@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { format } from 'date-fns';
+import { formatDate } from '@/lib/dates';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,7 +38,7 @@ export function ResumeDetailsHeader({
   resume,
   versionsCount,
 }: ResumeDetailsHeaderProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   return (
     <div className="sticky top-0 z-20 -mx-4 mb-6 border-b bg-muted/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-muted/75">
@@ -55,7 +55,7 @@ export function ResumeDetailsHeader({
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                {format(new Date(resume.createdAt), 'MMM dd, yyyy')}
+                {formatDate(resume.createdAt, language)}
               </span>
               <span className="flex items-center gap-1">
                 <Hash className="h-4 w-4" />

@@ -17,10 +17,11 @@ export function FeedbackCompletedView({ feedback, versionNumber }: FeedbackCompl
   const strengths = sanitizeFeedbackItems(feedback.strengths);
   const improvements = sanitizeFeedbackItems(feedback.improvements);
 
+  // From xl on this sits in a narrow side panel, so it stacks again there.
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-[1.75rem] border border-primary/10 bg-[linear-gradient(135deg,hsl(var(--primary)/0.12),transparent_58%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] p-6 shadow-sm sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+      <section className="overflow-hidden rounded-[1.75rem] border border-primary/10 bg-[linear-gradient(135deg,hsl(var(--primary)/0.12),transparent_58%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] p-6 shadow-sm sm:p-8 xl:p-5">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between xl:flex-col">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-semibold uppercase tracking-[0.26em] text-primary/75">
               {t('feedback.forVersion', { version: versionNumber })}
@@ -28,10 +29,10 @@ export function FeedbackCompletedView({ feedback, versionNumber }: FeedbackCompl
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
               {t('feedback.overallAssessment')}
             </p>
-            <p className="text-base leading-8 text-foreground/80 sm:text-lg">{summary}</p>
+            <p className="text-base leading-8 text-foreground/80 sm:text-lg xl:text-sm xl:leading-6">{summary}</p>
           </div>
 
-          <div className="grid gap-3 sm:min-w-[220px]">
+          <div className="grid grid-cols-2 gap-3 lg:min-w-[220px] lg:grid-cols-1 xl:w-full xl:min-w-0 xl:grid-cols-2">
             <div className="rounded-2xl border border-border/70 bg-background/80 px-4 py-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                 {t('feedback.strengthSignals')}
@@ -48,7 +49,7 @@ export function FeedbackCompletedView({ feedback, versionNumber }: FeedbackCompl
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[0.96fr_1.04fr]">
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-1">
         <FeedbackSection
           eyebrow={t('feedback.aiFeedback')}
           title={t('feedback.strengthSignals')}

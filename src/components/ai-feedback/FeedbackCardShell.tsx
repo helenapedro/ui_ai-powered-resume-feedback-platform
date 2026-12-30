@@ -20,7 +20,7 @@ export function FeedbackCardShell({ children, action, description, status }: Fee
   return (
     <Card className="overflow-hidden border-border/60 bg-[radial-gradient(circle_at_top_left,_hsl(var(--primary)/0.08),_transparent_32%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--muted)/0.28))] shadow-lg">
       <CardHeader className="gap-5 border-b border-border/60 bg-background/80 pb-6 backdrop-blur-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between xl:flex-col">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="rounded-2xl border border-primary/15 bg-primary/10 p-3 shadow-sm">
@@ -61,7 +61,7 @@ export function FeedbackCardShell({ children, action, description, status }: Fee
           </div>
         </div>
       </CardHeader>
-      <CardContent className="p-6">{children}</CardContent>
+      <CardContent className="space-y-6 p-4 sm:p-6 xl:p-4">{children}</CardContent>
     </Card>
   );
 }

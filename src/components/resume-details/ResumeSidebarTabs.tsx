@@ -55,10 +55,10 @@ export function ResumeSidebarTabs({
   const { language } = useLanguage();
   const copy = language === 'pt'
     ? {
-        versions: 'Versoes',
-        review: 'Revisao',
+        versions: 'Versões',
+        review: 'Revisão',
         progress: 'Progresso',
-        comments: 'Comentarios',
+        comments: 'Comentários',
         targets: 'Alvos',
         share: 'Partilhar',
         activeShareLinks: 'Links ativos de partilha',
@@ -79,18 +79,18 @@ export function ResumeSidebarTabs({
 
   return (
     <Tabs defaultValue="review" className="w-full">
-      <TabsList className="grid h-auto w-full grid-cols-5">
-        <TabsTrigger value="review" className="gap-1 px-2 text-xs sm:text-sm">
-          <Brain className="h-3.5 w-3.5" />
+      <TabsList className="flex h-auto w-full flex-wrap">
+        <TabsTrigger value="review" className="flex-auto gap-1 px-1.5 text-xs sm:text-sm">
+          <Brain className="hidden h-3.5 w-3.5 shrink-0 sm:block" />
           {copy.review}
         </TabsTrigger>
-        <TabsTrigger value="progress" className="gap-1 px-2 text-xs sm:text-sm">
-          <GitCompareArrows className="h-3.5 w-3.5" />
+        <TabsTrigger value="progress" className="flex-auto gap-1 px-1.5 text-xs sm:text-sm">
+          <GitCompareArrows className="hidden h-3.5 w-3.5 shrink-0 sm:block" />
           {copy.progress}
         </TabsTrigger>
-        <TabsTrigger value="comments" className="px-2 text-xs sm:text-sm">{copy.comments}</TabsTrigger>
-        <TabsTrigger value="targets" className="px-2 text-xs sm:text-sm">{copy.targets}</TabsTrigger>
-        <TabsTrigger value="share" className="px-2 text-xs sm:text-sm">{copy.share}</TabsTrigger>
+        <TabsTrigger value="comments" className="flex-auto px-1.5 text-xs sm:text-sm">{copy.comments}</TabsTrigger>
+        <TabsTrigger value="targets" className="flex-auto px-1.5 text-xs sm:text-sm">{copy.targets}</TabsTrigger>
+        <TabsTrigger value="share" className="flex-auto px-1.5 text-xs sm:text-sm">{copy.share}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="review" className="mt-4">

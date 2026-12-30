@@ -27,6 +27,10 @@ export function ProgressReviewCard({
   const progressStatusStyles = getProgressStatusStyles(language);
   const fallbackProgressStatus = getFallbackProgressStatus(language);
 
+  const title = baselineVersionNumber
+    ? t('progress.titleVersions', { from: baselineVersionNumber, to: currentVersionNumber })
+    : t('progress.titleFallback');
+
   if (!hasPreviousVersion) {
     return (
       <div className="rounded-[1.5rem] border border-dashed border-border/80 bg-background/70 p-5">
@@ -43,10 +47,10 @@ export function ProgressReviewCard({
   if (isPending) {
     return (
       <div className="rounded-[1.5rem] border border-primary/15 bg-primary/5 p-5 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between xl:flex-col">
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/75">
-              {getProgressTitle(baselineVersionNumber, currentVersionNumber, t('progress.titleFallback'))}
+              {title}
             </p>
             <h3 className="text-lg font-semibold text-foreground">{t('progress.buildingTitle')}</h3>
             <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
@@ -66,7 +70,7 @@ export function ProgressReviewCard({
     return (
       <div className="rounded-[1.5rem] border border-border/80 bg-background/70 p-5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-          {getProgressTitle(baselineVersionNumber, currentVersionNumber, t('progress.titleFallback'))}
+          {title}
         </p>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">{error}</p>
       </div>
@@ -77,7 +81,7 @@ export function ProgressReviewCard({
     return (
       <div className="rounded-[1.5rem] border border-dashed border-border/80 bg-background/70 p-5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-          {getProgressTitle(baselineVersionNumber, currentVersionNumber, t('progress.titleFallback'))}
+          {title}
         </p>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
           {t('progress.unavailable')}
@@ -93,20 +97,21 @@ export function ProgressReviewCard({
   const unchangedIssues = sanitizeFeedbackItems(progress.unchangedIssues);
   const newIssues = sanitizeFeedbackItems(progress.newIssues);
 
+  // From xl on this sits in a narrow side panel, so it stacks again there.
   return (
-    <section className="rounded-[1.75rem] border border-primary/10 bg-[linear-gradient(145deg,hsl(var(--primary)/0.09),transparent_48%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] p-6 shadow-sm sm:p-8">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+    <section className="rounded-[1.75rem] border border-primary/10 bg-[linear-gradient(145deg,hsl(var(--primary)/0.09),transparent_48%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] p-6 shadow-sm sm:p-8 xl:p-5">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between xl:flex-col">
         <div className="max-w-3xl space-y-4">
           <p className="text-xs font-semibold uppercase tracking-[0.26em] text-primary/75">
-            {getProgressTitle(baselineVersionNumber, currentVersionNumber, t('progress.titleFallback'))}
+            {title}
           </p>
-          <h3 className="text-2xl font-semibold leading-tight text-foreground sm:text-3xl">
+          <h3 className="text-2xl font-semibold leading-tight text-foreground sm:text-3xl xl:text-xl">
             {t('progress.changedTitle')}
           </h3>
-          <p className="text-base leading-8 text-foreground/80">{progress.summary}</p>
+          <p className="text-base leading-8 text-foreground/80 xl:text-sm xl:leading-6">{progress.summary}</p>
         </div>
 
-        <div className="grid gap-3 sm:min-w-[240px]">
+        <div className="grid gap-3 sm:grid-cols-2 lg:min-w-[240px] lg:grid-cols-1 xl:w-full xl:min-w-0 xl:grid-cols-2">
           <div className="rounded-2xl border border-border/70 bg-background/85 px-4 py-3">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
               {t('progress.status')}
@@ -127,7 +132,7 @@ export function ProgressReviewCard({
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 xl:grid-cols-3">
+      <div className="mt-6 grid gap-4 lg:grid-cols-3 xl:grid-cols-1">
         <ProgressList
           title={t('progress.whatImproved')}
           description={t('progress.whatImprovedDescription')}
@@ -199,35 +204,28 @@ function ProgressList({
   );
 }
 
-function getProgressTitle(baselineVersionNumber: number | undefined, currentVersionNumber: number, fallback: string) {
-  if (baselineVersionNumber) {
-    return `Progress from v${baselineVersionNumber} to v${currentVersionNumber}`;
-  }
-
-  return fallback;
-}
+/** The model writes the status itself, in the language of the resume. */
+const STATUS_WORDS = {
+  IMPROVED: /^(IMPROV|BETTER|MELHOR|PROGRED|EVOLU)/,
+  UNCHANGED: /^(UNCHANGED|NO |STABLE|SAME|INALTERAD|ESTAVEL|IGUAL|MANT|SEM )/,
+  DECLINED: /^(DECLIN|REGRE|WORSE|PIOR)/,
+};
 
 function getProgressStatusPresentation(
   status: AiProgressStatus,
   progressStatusStyles: Record<string, { label: string; badgeClassName: string; icon: typeof TrendingUp }>,
   fallbackProgressStatus: { label: string; badgeClassName: string; icon: typeof Minus },
 ) {
-  const normalizedStatus = status.trim().toUpperCase();
+  const word = status
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .toUpperCase();
+  const known = Object.entries(STATUS_WORDS).find(([, pattern]) => pattern.test(word));
 
-  if (normalizedStatus in progressStatusStyles) {
-    return progressStatusStyles[normalizedStatus];
-  }
-
-  if (normalizedStatus === 'STABLE' || normalizedStatus === 'SAME') {
-    return progressStatusStyles.UNCHANGED;
-  }
-
-  if (normalizedStatus === 'REGRESSED' || normalizedStatus === 'WORSE') {
-    return progressStatusStyles.DECLINED;
-  }
-
-  if (normalizedStatus === 'BETTER') {
-    return progressStatusStyles.IMPROVED;
+  if (known) {
+    return progressStatusStyles[known[0]];
   }
 
   return {
@@ -256,13 +254,13 @@ function getProgressStatusStyles(language: 'en' | 'pt') {
       icon: TrendingUp,
     },
     UNCHANGED: {
-      label: language === 'pt' ? 'Sem grande mudanca' : 'No major change',
+      label: language === 'pt' ? 'Sem grande mudança' : 'No major change',
       badgeClassName:
         'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300',
       icon: Minus,
     },
     DECLINED: {
-      label: language === 'pt' ? 'Precisa de revisao' : 'Needs review',
+      label: language === 'pt' ? 'Precisa de revisão' : 'Needs review',
       badgeClassName:
         'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300',
       icon: TrendingDown,

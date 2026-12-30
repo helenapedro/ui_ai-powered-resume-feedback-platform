@@ -12,7 +12,7 @@ export function ResumeWorkflowCard({ currentVersion }: ResumeWorkflowCardProps) 
   const copy = language === 'pt'
     ? {
         workflow: 'Fluxo',
-        description: 'Feedback da IA, historico de versoes, pre-visualizacao do CV e revisoes partilhadas controladas.',
+        description: 'Feedback da IA, histórico de versões, pré-visualização do CV e revisões partilhadas controladas.',
         active: 'Ativa',
       }
     : {

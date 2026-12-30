@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { ApiError } from '@/services/api-errors';
 import { MoreHorizontal, Send } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { formatTimeAgo } from '@/lib/dates';
 import type { Comment, User } from '@/types';
 import { useAuth } from '@/contexts/useAuth';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -74,20 +74,20 @@ export function CommentList({
   const [deniedDeleteIds, setDeniedDeleteIds] = useState<string[]>([]);
   const copy = language === 'pt'
     ? {
-        forbidden: 'Nao tem permissao para alterar este comentario.',
-        addError: 'Nao foi possivel adicionar o comentario.',
-        updateError: 'Nao foi possivel atualizar o comentario.',
-        deleteError: 'Nao foi possivel eliminar o comentario.',
+        forbidden: 'Não tem permissão para alterar este comentário.',
+        addError: 'Não foi possível adicionar o comentário.',
+        updateError: 'Não foi possível atualizar o comentário.',
+        deleteError: 'Não foi possível eliminar o comentário.',
         guestPlaceholder: 'O seu nome (ex.: Recruiter, Hiring Manager)',
-        commentPlaceholder: 'Adicione um comentario de revisao para esta versao',
-        addComment: 'Adicionar comentario',
-        empty: 'Ainda nao ha comentarios de revisao para esta versao.',
+        commentPlaceholder: 'Adicione um comentário de revisão para esta versão',
+        addComment: 'Adicionar comentário',
+        empty: 'Ainda não há comentários de revisão para esta versão.',
         edited: 'editado',
-        actions: 'Acoes do comentario',
+        actions: 'Ações do comentário',
         edit: 'Editar',
         delete: 'Eliminar',
-        deleteTitle: 'Eliminar comentario?',
-        deleteDescription: 'Esta acao nao pode ser desfeita.',
+        deleteTitle: 'Eliminar comentário?',
+        deleteDescription: 'Esta ação não pode ser desfeita.',
         cancel: 'Cancelar',
         save: 'Guardar',
       }
@@ -188,7 +188,7 @@ export function CommentList({
             {user?.username?.charAt(0).toUpperCase() || 'G'}
           </AvatarFallback>
         </Avatar>
-        <div className="flex-1 space-y-2">
+        <div className="min-w-0 flex-1 space-y-2">
           {!user && (
             <Input
               placeholder={copy.guestPlaceholder}
@@ -239,11 +239,11 @@ export function CommentList({
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-sm">{comment.authorLabel}</span>
                       <span className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+                        {formatTimeAgo(comment.createdAt, language)}
                       </span>
                       {comment.updatedAt && (
                         <span className="text-xs text-muted-foreground">
-                          {copy.edited} {formatDistanceToNow(new Date(comment.updatedAt), { addSuffix: true })}
+                          {copy.edited} {formatTimeAgo(comment.updatedAt, language)}
                         </span>
                       )}
                     </div>

@@ -80,7 +80,7 @@ export default function ResumeDetails() {
               />
             </div>
 
-            <aside className="space-y-4 xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
+            <aside className="min-w-0 space-y-4 xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
               <ResumeWorkflowCard currentVersion={currentVersion} />
               <ResumeSidebarTabs
                 activeShareLinksCount={activeShareLinksCount}
