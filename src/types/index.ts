@@ -420,6 +420,18 @@ export interface CareerProfileResponse {
   items: CareerProfileItemResponse[];
 }
 
+/** A background job that creates a PDF resume from the confirmed profile. */
+export interface CareerResumeGenerationResponse {
+  jobId: string;
+  status: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED';
+  resumeId: string | null;
+  resumeVersionId: string | null;
+  errorCode: string | null;
+  errorDetail: string | null;
+  createdAt: string;
+  finishedAt: string | null;
+}
+
 export interface CareerSubmitTurnRequest {
   message: string;
   expectedSessionVersion: number;

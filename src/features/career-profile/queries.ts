@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { careerProfileService } from '@/services/career-profile';
 import { userService } from '@/services/users';
+import { ApiError } from '@/services/api-errors';
 import { queryKeys } from '@/features/queries/keys';
 import { useInvalidatingMutation } from '@/features/queries/useInvalidatingMutation';
 import type {
@@ -54,6 +55,33 @@ export function useRefreshCareerSession(sessionId: string) {
 export function useCreateCareerSessionMutation() {
   return useMutation({
     mutationFn: () => careerProfileService.createSession(),
+  });
+}
+
+const GENERATION_CHECK_MS = 3000;
+
+/** Follows a resume being created until it is done or has failed. */
+export function useResumeGenerationQuery(jobId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.careerProfile.resumeGeneration(jobId ?? ''),
+    queryFn: () => careerProfileService.getResumeGeneration(jobId ?? ''),
+    enabled: jobId !== null,
+    // A 404 is an answer: that resume was deleted.
+    retry: (failures, error) =>
+      failures < 3 && !(error instanceof ApiError && [403, 404].includes(error.status)),
+    refetchInterval: ({ state }) =>
+      state.data && ['PENDING', 'PROCESSING'].includes(state.data.status)
+        ? GENERATION_CHECK_MS
+        : false,
+  });
+}
+
+export function useGenerateCareerResumeMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (language: 'en' | 'pt') => careerProfileService.generateResume(language),
+    onSuccess: (job) =>
+      queryClient.setQueryData(queryKeys.careerProfile.resumeGeneration(job.jobId), job),
   });
 }
 

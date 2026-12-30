@@ -197,6 +197,33 @@ export type TranslationKey =
   | 'careerProfile.deleteEntryDescription'
   | 'careerProfile.deleteEntryErrorTitle'
   | 'careerProfile.pasteText'
+  | 'careerResumes.title'
+  | 'careerResumes.description'
+  | 'careerResumes.emptyTitle'
+  | 'careerResumes.emptyDescription'
+  | 'careerResumes.createTitle'
+  | 'careerResumes.createDescription'
+  | 'careerResumes.nameMissing'
+  | 'careerResumes.addName'
+  | 'careerResumes.create'
+  | 'careerResumes.createAgain'
+  | 'careerResumes.creating'
+  | 'careerResumes.creatingHint'
+  | 'careerResumes.doneTitle'
+  | 'careerResumes.doneDescription'
+  | 'careerResumes.createdOn'
+  | 'careerResumes.open'
+  | 'careerResumes.download'
+  | 'careerResumes.downloadError'
+  | 'careerResumes.outdatedTitle'
+  | 'careerResumes.outdatedDescription'
+  | 'careerResumes.failed'
+  | 'careerResumes.unreachable'
+  | 'careerResumes.checkAgain'
+  | 'careerResumes.errorUnavailable'
+  | 'careerResumes.errorReadOnly'
+  | 'careerResumes.errorEmpty'
+  | 'careerResumes.previewNote'
   | 'quickBuild.pageTitle'
   | 'quickBuild.pageDescription'
   | 'quickBuild.modeLabel'
@@ -517,6 +544,42 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteEntryDescription': '"{entry}" will be removed from your profile. This cannot be undone.',
     'careerProfile.deleteEntryErrorTitle': 'Unable to delete entry',
     'careerProfile.pasteText': 'Paste CV text',
+    'careerResumes.title': 'Create your resume',
+    'careerResumes.description': 'Turn your confirmed career profile into a PDF.',
+    'careerResumes.emptyTitle': 'Your career profile is still empty',
+    'careerResumes.emptyDescription':
+      'Add a job, or your education, languages or skills. Then you can create your resume here.',
+    'careerResumes.createTitle': 'PDF resume',
+    'careerResumes.createDescription':
+      'The headings and dates are in English. The rest stays as you confirmed it.',
+    'careerResumes.nameMissing':
+      'Your account has no name yet, so the PDF will use the first part of your email.',
+    'careerResumes.addName': 'Add your name',
+    'careerResumes.create': 'Create PDF',
+    'careerResumes.createAgain': 'Create a new version',
+    'careerResumes.creating': 'Creating your PDF...',
+    'careerResumes.creatingHint':
+      'This usually takes less than a minute. You can leave this page: the PDF will be with your other resumes.',
+    'careerResumes.doneTitle': 'Your PDF is ready',
+    'careerResumes.doneDescription':
+      'It is saved with your resumes, and feedback on it starts on its own.',
+    'careerResumes.createdOn': 'Created on {date}',
+    'careerResumes.open': 'Open',
+    'careerResumes.download': 'Download',
+    'careerResumes.downloadError': 'Unable to download the PDF. Please try again.',
+    'careerResumes.outdatedTitle': 'Your profile has changed',
+    'careerResumes.outdatedDescription':
+      'Your last PDF does not have these changes. Create a new version to include them.',
+    'careerResumes.failed':
+      'The PDF could not be created. Your profile has not changed, so you can try again.',
+    'careerResumes.unreachable': 'We could not check your PDF. It may still be on its way.',
+    'careerResumes.checkAgain': 'Check again',
+    'careerResumes.errorUnavailable': 'That did not work. Please try again in a moment.',
+    'careerResumes.errorReadOnly':
+      'This account cannot create resumes. Create your own account to do this.',
+    'careerResumes.errorEmpty': 'Your career profile is empty. Add something to it first.',
+    'careerResumes.previewNote':
+      'The PDF also shows your email and phone number from your account, and its layout is slightly different.',
     'quickBuild.pageTitle': 'Build your career profile',
     'quickBuild.pageDescription': 'Choose how to start. Nothing joins your profile until you confirm it.',
     'quickBuild.modeLabel': 'How to build your profile',
@@ -844,6 +907,43 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteEntryDescription': '"{entry}" será removida do teu perfil. Esta ação não pode ser desfeita.',
     'careerProfile.deleteEntryErrorTitle': 'Não foi possível eliminar a entrada',
     'careerProfile.pasteText': 'Colar texto do CV',
+    'careerResumes.title': 'Cria o teu CV',
+    'careerResumes.description': 'Transforma o teu perfil de carreira confirmado num PDF.',
+    'careerResumes.emptyTitle': 'O teu perfil de carreira ainda está vazio',
+    'careerResumes.emptyDescription':
+      'Adiciona um emprego, ou a tua educação, línguas ou competências. Depois podes criar aqui o teu CV.',
+    'careerResumes.createTitle': 'CV em PDF',
+    'careerResumes.createDescription':
+      'Os títulos e as datas ficam em português. O resto fica tal como o confirmaste.',
+    'careerResumes.nameMissing':
+      'A tua conta ainda não tem nome, por isso o PDF vai usar a primeira parte do teu email.',
+    'careerResumes.addName': 'Adicionar o meu nome',
+    'careerResumes.create': 'Criar PDF',
+    'careerResumes.createAgain': 'Criar uma nova versão',
+    'careerResumes.creating': 'A criar o teu PDF...',
+    'careerResumes.creatingHint':
+      'Costuma demorar menos de um minuto. Podes sair desta página: o PDF vai ficar junto dos teus outros CVs.',
+    'careerResumes.doneTitle': 'O teu PDF está pronto',
+    'careerResumes.doneDescription':
+      'Está guardado junto dos teus CVs, e a análise começa sozinha.',
+    'careerResumes.createdOn': 'Criado em {date}',
+    'careerResumes.open': 'Abrir',
+    'careerResumes.download': 'Descarregar',
+    'careerResumes.downloadError': 'Não foi possível descarregar o PDF. Tenta novamente.',
+    'careerResumes.outdatedTitle': 'O teu perfil mudou',
+    'careerResumes.outdatedDescription':
+      'O teu último PDF não tem estas alterações. Cria uma nova versão para as incluir.',
+    'careerResumes.failed':
+      'Não foi possível criar o PDF. O teu perfil não mudou, podes tentar novamente.',
+    'careerResumes.unreachable':
+      'Não conseguimos verificar o teu PDF. Pode ainda estar a caminho.',
+    'careerResumes.checkAgain': 'Verificar novamente',
+    'careerResumes.errorUnavailable': 'Não funcionou. Tenta novamente daqui a pouco.',
+    'careerResumes.errorReadOnly':
+      'Esta conta não pode criar CVs. Cria a tua própria conta para o fazer.',
+    'careerResumes.errorEmpty': 'O teu perfil de carreira está vazio. Adiciona algo primeiro.',
+    'careerResumes.previewNote':
+      'O PDF mostra também o email e o telefone da tua conta, e o aspeto é um pouco diferente.',
     'quickBuild.pageTitle': 'Cria o teu perfil de carreira',
     'quickBuild.pageDescription': 'Escolhe como começar. Nada entra no teu perfil sem a tua confirmação.',
     'quickBuild.modeLabel': 'Como criar o teu perfil',

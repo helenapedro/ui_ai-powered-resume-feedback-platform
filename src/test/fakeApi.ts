@@ -36,6 +36,7 @@ interface FakeProfileItem {
   fieldKey: string;
   factValue: string;
   originProposalId: string;
+  createdAt: string;
   updatedAt: string | null;
 }
 
@@ -65,7 +66,14 @@ export function installFakeApi() {
     factValue: string,
     originProposalId = `proposal-${profileItems[name].length + 1}`,
   ) => {
-    const item = { category, fieldKey, factValue, originProposalId, updatedAt: null };
+    const item = {
+      category,
+      fieldKey,
+      factValue,
+      originProposalId,
+      createdAt: AT,
+      updatedAt: null,
+    };
     profileItems[name].push(item);
     return item;
   };
@@ -235,6 +243,38 @@ export function installFakeApi() {
     });
   };
 
+  /** What the next checks on a resume being created say; without one it is done. */
+  const generationSteps: ('PROCESSING' | 'FAILED')[] = [];
+  const generations: { jobId: string; owner: string; status: string }[] = [];
+  const answerGeneration = (route: string, name: string): Response => {
+    const reply = (job: (typeof generations)[number], status: number) =>
+      json(status, {
+        jobId: job.jobId,
+        status: job.status,
+        resumeId: job.status === 'DONE' ? `${name}-resume` : null,
+        resumeVersionId: job.status === 'DONE' ? `version-of-${job.jobId}` : null,
+        errorCode: null,
+        errorDetail: null,
+        createdAt: AT,
+        finishedAt: job.status === 'DONE' ? AT : null,
+      });
+    const isActive = (job: (typeof generations)[number]) =>
+      ['PENDING', 'PROCESSING'].includes(job.status);
+    if (route === 'POST /career-profile/resume') {
+      if (profileItems[name].length === 0) return failure(400, 'INVALID_REQUEST');
+      let job = generations.find((one) => one.owner === name && isActive(one));
+      if (!job) {
+        job = { jobId: `job-${generations.length + 1}`, owner: name, status: 'PENDING' };
+        generations.push(job);
+      }
+      return reply(job, 202);
+    }
+    const job = generations.find((one) => one.owner === name && route.endsWith(`/${one.jobId}`));
+    if (!job) return failure(404, 'RESUME_GENERATION_JOB_NOT_FOUND');
+    if (isActive(job)) job.status = generationSteps.shift() ?? 'DONE';
+    return reply(job, 200);
+  };
+
   ACCOUNTS.forEach((name) => say(addSession(name), 'AGENT', `question for ${name}`));
 
   const refused = new Set<string>();
@@ -284,6 +324,7 @@ export function installFakeApi() {
     const session = sessionRoute && sessions[name].find((one) => one.sessionId === sessionRoute[2]);
     if (session) return answerSession(name, session, sessionRoute[3], body);
 
+    if (/ \/career-profile\/resume(\/|$)/.test(route)) return answerGeneration(route, name);
     if (route.startsWith('POST /career-profile/import/text')) return answerImport(route, name, body);
     if (route === 'POST /career-profile/sections') {
       const category = SECTION_CATEGORIES[String(body.section)];
@@ -360,6 +401,9 @@ export function installFakeApi() {
     addProfileItem,
     turnOutcomes,
     textImport,
+    generationSteps,
+    /** As when the resume it created was deleted. */
+    deleteGenerations: () => generations.splice(0),
     callsTo: (route: string) => calls.filter((call) => call.route === route),
     refuse: (token: string) => refused.add(token),
     /** Refuses one action to a signed-in account, as for the read-only demo. */

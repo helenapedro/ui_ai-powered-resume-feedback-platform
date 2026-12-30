@@ -31,6 +31,7 @@ export const queryKeys = {
   careerProfile: {
     profile: ['career-profile'] as const,
     session: (sessionId: string) => ['career-profile', 'sessions', sessionId] as const,
+    resumeGeneration: (jobId: string) => ['career-profile', 'resume-generations', jobId] as const,
   },
   currentUser: ['current-user'] as const,
 };

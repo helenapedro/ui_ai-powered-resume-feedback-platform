@@ -16,6 +16,7 @@ import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import CareerProfile from "./pages/CareerProfile";
 import CareerInterview from "./pages/CareerInterview";
+import CareerResumes from "./pages/CareerResumes";
 import { ApiError } from "./services/api-errors";
 import NotFound from "./pages/NotFound";
 import LegalPage from "./pages/Legal";
@@ -98,6 +99,14 @@ function App() {
                     element={
                       <ProtectedRoute>
                         <CareerInterview />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/career-profile/resumes"
+                    element={
+                      <ProtectedRoute>
+                        <CareerResumes />
                       </ProtectedRoute>
                     }
                   />
