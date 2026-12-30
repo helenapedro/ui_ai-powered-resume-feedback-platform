@@ -1,14 +1,19 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Briefcase, Loader2, Upload } from 'lucide-react';
+import { Briefcase, Loader2, Plus, Upload } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { CareerExperienceCard } from '@/components/career-profile/CareerExperienceCard';
+import { CareerSectionCard } from '@/components/career-profile/CareerSectionCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useCareerProfileQuery, useCurrentUserQuery } from '@/features/career-profile/queries';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { groupCareerProfileItems } from '@/lib/career-profile';
+import {
+  CAREER_SECTION_KINDS,
+  careerSectionEntries,
+  groupCareerProfileItems,
+} from '@/lib/career-profile';
 
 export default function CareerProfile() {
   const { t } = useLanguage();
@@ -38,6 +43,7 @@ export default function CareerProfile() {
   }
 
   const experiences = groupCareerProfileItems(data?.items ?? []);
+  const sectionEntries = careerSectionEntries(data?.items ?? []);
   // The account holder's name comes from the account, never from the
   // interview. When fullName is missing or blank, show nothing for the
   // name rather than inventing one.
@@ -53,7 +59,8 @@ export default function CareerProfile() {
           <p className="text-sm text-muted-foreground">{t('careerProfile.description')}</p>
         </div>
 
-        {error ? (
+        {/* A failed refresh keeps the page, and with it any unsaved text. */}
+        {!data ? (
           <Card>
             <CardContent className="space-y-4 p-6 text-center">
               <p className="font-medium">{t('careerProfile.loadErrorTitle')}</p>
@@ -61,29 +68,49 @@ export default function CareerProfile() {
               <Button onClick={() => void refetch()}>{t('feedback.tryAgain')}</Button>
             </CardContent>
           </Card>
-        ) : experiences.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center gap-2 p-6 text-center">
-              <Briefcase className="h-8 w-8 text-muted-foreground" />
-              <p className="font-medium">{t('careerProfile.emptyTitle')}</p>
-              <p className="text-sm text-muted-foreground">{t('careerProfile.emptyDescription')}</p>
-              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-                <Button asChild variant="outline">
-                  <Link to="/upload">
-                    <Upload className="mr-2 h-4 w-4" />
-                    {t('careerProfile.uploadCv')}
-                  </Link>
-                </Button>
-                <Button asChild>
-                  <Link to="/career-profile/interview">{t('careerProfile.startInterview')}</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         ) : (
           <div className="space-y-6">
-            {experiences.map((experience) => (
-              <CareerExperienceCard key={experience.originProposalId} experience={experience} />
+            {experiences.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center gap-2 p-6 text-center">
+                  <Briefcase className="h-8 w-8 text-muted-foreground" />
+                  <p className="font-medium">{t('careerProfile.emptyTitle')}</p>
+                  <p className="text-sm text-muted-foreground">{t('careerProfile.emptyDescription')}</p>
+                  <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                    <Button asChild variant="outline">
+                      <Link to="/upload">
+                        <Upload className="mr-2 h-4 w-4" />
+                        {t('careerProfile.uploadCv')}
+                      </Link>
+                    </Button>
+                    <Button asChild>
+                      <Link to="/career-profile/interview">{t('careerProfile.startInterview')}</Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg font-semibold">{t('careerProfile.workExperience')}</h2>
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/career-profile/interview">
+                      <Plus className="mr-2 h-4 w-4" />
+                      {t('careerProfile.addExperience')}
+                    </Link>
+                  </Button>
+                </div>
+                {experiences.map((experience) => (
+                  <CareerExperienceCard key={experience.originProposalId} experience={experience} />
+                ))}
+              </>
+            )}
+            {CAREER_SECTION_KINDS.map((kind) => (
+              <CareerSectionCard
+                key={kind}
+                kind={kind}
+                entries={sectionEntries.filter((item) => item.kind === kind)}
+              />
             ))}
           </div>
         )}

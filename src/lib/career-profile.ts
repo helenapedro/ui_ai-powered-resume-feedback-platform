@@ -1,4 +1,4 @@
-import type { CareerProfileItemResponse } from '@/types';
+import type { CareerProfileItemResponse, CareerSectionKind } from '@/types';
 
 export interface CareerExperience {
   originProposalId: string;
@@ -11,7 +11,28 @@ export interface CareerExperience {
   edited: boolean;
 }
 
-const FIELD_TO_KEY: Record<string, keyof Omit<CareerExperience, 'originProposalId'>> = {
+export interface CareerSectionEntry {
+  originProposalId: string;
+  kind: CareerSectionKind;
+  entry: string;
+}
+
+/** The server's order, also used on the generated resume. */
+export const CAREER_SECTION_KINDS: CareerSectionKind[] = [
+  'education',
+  'training',
+  'languages',
+  'skills',
+];
+
+const CATEGORY_TO_SECTION: Record<string, CareerSectionKind> = {
+  EDUCATION: 'education',
+  TRAINING: 'training',
+  LANGUAGE: 'languages',
+  SKILL: 'skills',
+};
+
+const FIELD_TO_KEY: Record<string, keyof Omit<CareerExperience, 'originProposalId' | 'edited'>> = {
   employer: 'employer',
   job_title: 'jobTitle',
   start_date: 'startDate',
@@ -22,6 +43,7 @@ const FIELD_TO_KEY: Record<string, keyof Omit<CareerExperience, 'originProposalI
 /**
  * Groups the flat profile items (creation order) into one experience per
  * proposal, preserving the order the experiences were confirmed in.
+ * Items of other categories, such as section entries, are not experiences.
  * Unknown field keys are ignored so a future backend field cannot break the view.
  * An experience counts as edited when any of its field rows has an updatedAt.
  */
@@ -30,6 +52,7 @@ export function groupCareerProfileItems(items: CareerProfileItemResponse[]): Car
   const byProposal = new Map<string, CareerExperience>();
 
   for (const item of items) {
+    if (item.category !== 'WORK_EXPERIENCE') continue;
     let group = byProposal.get(item.originProposalId);
     if (!group) {
       group = { originProposalId: item.originProposalId, edited: false };
@@ -46,4 +69,14 @@ export function groupCareerProfileItems(items: CareerProfileItemResponse[]): Car
   }
 
   return groups;
+}
+
+/** The education, training, language, and skill entries, in creation order. */
+export function careerSectionEntries(items: CareerProfileItemResponse[]): CareerSectionEntry[] {
+  return items.flatMap((item) => {
+    const kind = CATEGORY_TO_SECTION[item.category];
+    return kind && item.fieldKey === 'entry'
+      ? [{ originProposalId: item.originProposalId, kind, entry: item.factValue }]
+      : [];
+  });
 }

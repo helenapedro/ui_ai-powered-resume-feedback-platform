@@ -399,6 +399,21 @@ export interface CareerProfileItemResponse {
   updatedAt: string | null;
 }
 
+export type CareerSectionKind = 'education' | 'training' | 'languages' | 'skills';
+
+export interface CareerCreateSectionEntryRequest {
+  section: CareerSectionKind;
+  entry: string;
+}
+
+export interface CareerSectionEntryResponse {
+  originProposalId: string;
+  section: CareerSectionKind;
+  category: string;
+  entry: string;
+  item: CareerProfileItemResponse;
+}
+
 export interface CareerProfileResponse {
   profileId: string;
   status: CareerProfileStatus;

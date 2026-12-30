@@ -31,7 +31,44 @@ export const issueToken = (name: string) =>
 const accountOf = (token: string) =>
   (JSON.parse(atob(token.split('.')[1])) as { sub: string }).sub.replace('-id', '');
 
+interface FakeProfileItem {
+  category: string;
+  fieldKey: string;
+  factValue: string;
+  originProposalId: string;
+  updatedAt: string | null;
+}
+
+const SECTION_CATEGORIES: Record<string, string> = {
+  education: 'EDUCATION',
+  training: 'TRAINING',
+  languages: 'LANGUAGE',
+  skills: 'SKILL',
+};
+
 export function installFakeApi() {
+  const profileItems: Record<string, FakeProfileItem[]> = { alpha: [], beta: [] };
+  const addProfileItem = (
+    name: string,
+    category: string,
+    fieldKey: string,
+    factValue: string,
+    originProposalId = `proposal-${profileItems[name].length + 1}`,
+  ) => {
+    const item = { category, fieldKey, factValue, originProposalId, updatedAt: null };
+    profileItems[name].push(item);
+    return item;
+  };
+  const sectionResponse = (item: FakeProfileItem) => ({
+    originProposalId: item.originProposalId,
+    section: Object.keys(SECTION_CATEGORIES).find(
+      (kind) => SECTION_CATEGORIES[kind] === item.category,
+    ),
+    category: item.category,
+    entry: item.factValue,
+    item,
+  });
+
   const calls: FakeCall[] = [];
   const refused = new Set<string>();
   const forbidden = new Set<string>();
@@ -72,6 +109,29 @@ export function installFakeApi() {
       return json(403, { status: 403, code: 'FORBIDDEN', message: `Refused: ${route}`, traceId: '' });
     }
 
+    if (route === 'POST /career-profile/sections') {
+      const category = SECTION_CATEGORIES[String(body.section)];
+      const entry = String(body.entry).trim();
+      if (!category || !entry) return failure(400, 'INVALID_PROFILE_FACTS');
+      const existing = profileItems[name].find(
+        (item) =>
+          item.category === category && item.factValue.toLowerCase() === entry.toLowerCase(),
+      );
+      return json(201, sectionResponse(existing ?? addProfileItem(name, category, 'entry', entry)));
+    }
+    const sectionRoute = route.match(/^(PATCH|DELETE) \/career-profile\/sections\/(.+)$/);
+    if (sectionRoute) {
+      const item = profileItems[name].find((one) => one.originProposalId === sectionRoute[2]);
+      if (!item) return failure(404, 'CAREER_SECTION_ENTRY_NOT_FOUND');
+      if (sectionRoute[1] === 'DELETE') {
+        profileItems[name] = profileItems[name].filter((one) => one !== item);
+        return json(204);
+      }
+      item.factValue = String(body.entry).trim();
+      item.updatedAt = AT;
+      return json(200, sectionResponse(item));
+    }
+
     const session = {
       sessionId: `${name}-session`,
       profileId: `${name}-profile`,
@@ -102,7 +162,7 @@ export function installFakeApi() {
       case `POST /resumes/${name}-resume/versions`:
         return json(200, { id: 'v2', versionNumber: 2 });
       case 'GET /career-profile':
-        return json(200, { profileId: `${name}-profile`, status: 'ACTIVE', items: [] });
+        return json(200, { profileId: `${name}-profile`, status: 'ACTIVE', items: profileItems[name] });
       case 'POST /career-profile/sessions':
         return json(200, session);
       case `GET /career-profile/sessions/${name}-session`:
@@ -150,6 +210,7 @@ export function installFakeApi() {
   return {
     calls,
     answered,
+    addProfileItem,
     callsTo: (route: string) => calls.filter((call) => call.route === route),
     refuse: (token: string) => refused.add(token),
     /** Refuses one action to a signed-in account, as for the read-only demo. */

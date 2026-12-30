@@ -6,10 +6,12 @@ import type {
   CareerCancelSessionRequest,
   CareerConfirmationResponse,
   CareerConfirmProposalRequest,
+  CareerCreateSectionEntryRequest,
   CareerExperienceResponse,
   CareerProfileResponse,
   CareerResumeImportRequest,
   CareerResumeImportResponse,
+  CareerSectionEntryResponse,
   CareerSessionDetailResponse,
   CareerSessionResponse,
   CareerSubmitTurnRequest,
@@ -68,6 +70,26 @@ export const careerProfileService = {
 
   async deleteExperience(originProposalId: string): Promise<void> {
     return apiClient.delete<void>(`/career-profile/experiences/${originProposalId}`);
+  },
+
+  async createSectionEntry(
+    request: CareerCreateSectionEntryRequest,
+  ): Promise<CareerSectionEntryResponse> {
+    return apiClient.post<CareerSectionEntryResponse>('/career-profile/sections', request);
+  },
+
+  async updateSectionEntry(
+    originProposalId: string,
+    entry: string,
+  ): Promise<CareerSectionEntryResponse> {
+    return apiClient.patch<CareerSectionEntryResponse>(
+      `/career-profile/sections/${originProposalId}`,
+      { entry },
+    );
+  },
+
+  async deleteSectionEntry(originProposalId: string): Promise<void> {
+    return apiClient.delete<void>(`/career-profile/sections/${originProposalId}`);
   },
 
   async transcribeAudio(

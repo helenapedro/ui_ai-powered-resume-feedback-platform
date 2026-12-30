@@ -175,6 +175,27 @@ export type TranslationKey =
   | 'careerProfile.deleteErrorTitle'
   | 'careerProfile.deleteErrorDescription'
   | 'careerProfile.deleting'
+  | 'careerProfile.workExperience'
+  | 'careerProfile.addExperience'
+  | 'careerProfile.sectionEducation'
+  | 'careerProfile.sectionEducationExample'
+  | 'careerProfile.sectionTraining'
+  | 'careerProfile.sectionTrainingExample'
+  | 'careerProfile.sectionLanguages'
+  | 'careerProfile.sectionLanguagesExample'
+  | 'careerProfile.sectionSkills'
+  | 'careerProfile.sectionSkillsExample'
+  | 'careerProfile.saveEntry'
+  | 'careerProfile.addEntry'
+  | 'careerProfile.addEntryTo'
+  | 'careerProfile.newEntry'
+  | 'careerProfile.editEntry'
+  | 'careerProfile.deleteEntry'
+  | 'careerProfile.entryExists'
+  | 'careerProfile.addEntryErrorTitle'
+  | 'careerProfile.deleteEntryTitle'
+  | 'careerProfile.deleteEntryDescription'
+  | 'careerProfile.deleteEntryErrorTitle'
   | 'careerInterview.title'
   | 'careerInterview.description'
   | 'careerInterview.emptyThread'
@@ -392,7 +413,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'history.preview': 'Preview',
     'history.download': 'Download',
     'careerProfile.title': 'Career Profile',
-    'careerProfile.description': 'Work history confirmed through the career interview.',
+    'careerProfile.description': 'Your confirmed work history, education, training, languages, and skills.',
     'careerProfile.emptyTitle': 'No confirmed experience yet',
     'careerProfile.emptyDescription': 'Upload a CV to build your profile from it, or complete a career interview to add confirmed work experience to your profile.',
     'careerProfile.startInterview': 'Start interview',
@@ -419,6 +440,27 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteErrorTitle': 'Unable to delete experience',
     'careerProfile.deleteErrorDescription': 'Please try again.',
     'careerProfile.deleting': 'Deleting...',
+    'careerProfile.workExperience': 'Work experience',
+    'careerProfile.addExperience': 'Add another experience',
+    'careerProfile.sectionEducation': 'Education',
+    'careerProfile.sectionEducationExample': 'e.g. BSc in Computing, University of Porto, 2020',
+    'careerProfile.sectionTraining': 'Professional Training',
+    'careerProfile.sectionTrainingExample': 'e.g. Project management certificate, 2023',
+    'careerProfile.sectionLanguages': 'Languages',
+    'careerProfile.sectionLanguagesExample': 'e.g. English, fluent',
+    'careerProfile.sectionSkills': 'Skills',
+    'careerProfile.sectionSkillsExample': 'e.g. Data analysis',
+    'careerProfile.saveEntry': 'Save',
+    'careerProfile.addEntry': 'Add',
+    'careerProfile.addEntryTo': 'Add to {section}',
+    'careerProfile.newEntry': 'New entry: {section}',
+    'careerProfile.editEntry': 'Edit: {entry}',
+    'careerProfile.deleteEntry': 'Delete: {entry}',
+    'careerProfile.entryExists': 'This entry is already in your profile',
+    'careerProfile.addEntryErrorTitle': 'Unable to add entry',
+    'careerProfile.deleteEntryTitle': 'Delete this entry?',
+    'careerProfile.deleteEntryDescription': '"{entry}" will be removed from your profile. This cannot be undone.',
+    'careerProfile.deleteEntryErrorTitle': 'Unable to delete entry',
     'careerInterview.title': 'Career Interview',
     'careerInterview.description':
       'Answer a few questions about your work history. Confirm each proposal before it joins your profile.',
@@ -645,7 +687,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'history.preview': 'Pre-visualizar',
     'history.download': 'Descarregar',
     'careerProfile.title': 'Perfil de Carreira',
-    'careerProfile.description': 'Historico profissional confirmado atraves da entrevista de carreira.',
+    'careerProfile.description': 'O teu historico profissional, educacao, formacao, linguas e competencias confirmados.',
     'careerProfile.emptyTitle': 'Ainda nao ha experiencia confirmada',
     'careerProfile.emptyDescription': 'Carrega um CV para criar o teu perfil a partir dele, ou completa uma entrevista de carreira para adicionar experiencia profissional confirmada ao teu perfil.',
     'careerProfile.startInterview': 'Comecar entrevista',
@@ -672,6 +714,27 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteErrorTitle': 'Nao foi possivel eliminar a experiencia',
     'careerProfile.deleteErrorDescription': 'Tenta novamente.',
     'careerProfile.deleting': 'A eliminar...',
+    'careerProfile.workExperience': 'Experiencia profissional',
+    'careerProfile.addExperience': 'Adicionar outra experiencia',
+    'careerProfile.sectionEducation': 'Educacao',
+    'careerProfile.sectionEducationExample': 'ex.: Licenciatura em Informatica, Universidade do Porto, 2020',
+    'careerProfile.sectionTraining': 'Formacao Profissional',
+    'careerProfile.sectionTrainingExample': 'ex.: Certificado em gestao de projetos, 2023',
+    'careerProfile.sectionLanguages': 'Linguas',
+    'careerProfile.sectionLanguagesExample': 'ex.: Ingles, fluente',
+    'careerProfile.sectionSkills': 'Competencias',
+    'careerProfile.sectionSkillsExample': 'ex.: Analise de dados',
+    'careerProfile.saveEntry': 'Guardar',
+    'careerProfile.addEntry': 'Adicionar',
+    'careerProfile.addEntryTo': 'Adicionar a {section}',
+    'careerProfile.newEntry': 'Nova entrada: {section}',
+    'careerProfile.editEntry': 'Editar: {entry}',
+    'careerProfile.deleteEntry': 'Eliminar: {entry}',
+    'careerProfile.entryExists': 'Esta entrada ja esta no teu perfil',
+    'careerProfile.addEntryErrorTitle': 'Nao foi possivel adicionar a entrada',
+    'careerProfile.deleteEntryTitle': 'Eliminar esta entrada?',
+    'careerProfile.deleteEntryDescription': '"{entry}" sera removida do teu perfil. Esta acao nao pode ser desfeita.',
+    'careerProfile.deleteEntryErrorTitle': 'Nao foi possivel eliminar a entrada',
     'careerInterview.title': 'Entrevista de Carreira',
     'careerInterview.description':
       'Responde a algumas perguntas sobre o teu historico profissional. Confirma cada proposta antes de entrar no teu perfil.',
