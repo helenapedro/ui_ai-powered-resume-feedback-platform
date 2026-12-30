@@ -12,6 +12,8 @@ const STATUS_LABEL_KEYS: Record<CareerSessionStatus, TranslationKey> = {
 
 interface CareerInterviewProgressProps {
   confirmedCount: number;
+  /** Facts known about the job being discussed, or null when there is none. */
+  factCount: number | null;
   status: CareerSessionStatus;
 }
 
@@ -20,7 +22,11 @@ interface CareerInterviewProgressProps {
  * so far, plus the current session state. There is no total number of jobs
  * to count against, so no fake denominator is shown.
  */
-export function CareerInterviewProgress({ confirmedCount, status }: CareerInterviewProgressProps) {
+export function CareerInterviewProgress({
+  confirmedCount,
+  factCount,
+  status,
+}: CareerInterviewProgressProps) {
   const { t } = useLanguage();
 
   return (
@@ -28,6 +34,9 @@ export function CareerInterviewProgress({ confirmedCount, status }: CareerInterv
       <Badge variant="secondary">
         {t('careerInterview.progressConfirmed', { count: confirmedCount })}
       </Badge>
+      {factCount !== null ? (
+        <Badge variant="secondary">{t('careerInterview.progressFacts', { count: factCount })}</Badge>
+      ) : null}
       <Badge variant="outline">{t(STATUS_LABEL_KEYS[status])}</Badge>
     </div>
   );
