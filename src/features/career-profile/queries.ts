@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { careerProfileService } from '@/services/career-profile';
 import { userService } from '@/services/users';
 import { queryKeys } from '@/features/queries/keys';
@@ -6,6 +6,7 @@ import { useInvalidatingMutation } from '@/features/queries/useInvalidatingMutat
 import type {
   CareerCancelSessionRequest,
   CareerConfirmProposalRequest,
+  CareerCreateSectionEntryRequest,
   CareerResumeImportRequest,
   CareerSubmitTurnRequest,
   CareerUpdateExperienceRequest,
@@ -59,6 +60,42 @@ export function useDeleteCareerExperienceMutation(originProposalId: string) {
     mutationFn: () => careerProfileService.deleteExperience(originProposalId),
     getQueryKeys: () => [queryKeys.careerProfile.profile],
   });
+}
+
+/**
+ * Stays pending until the profile is read again, so the page never shows
+ * the old entry after a save. After a failure it is read again too: the
+ * entry may be gone, deleted in another tab.
+ */
+function useCareerSectionMutation<TData, TVariables>(
+  mutationFn: (variables: TVariables) => Promise<TData>,
+) {
+  const queryClient = useQueryClient();
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.careerProfile.profile, exact: true });
+  return useMutation({
+    mutationFn,
+    onSuccess: refresh,
+    onError: () => void refresh(),
+  });
+}
+
+export function useCreateCareerSectionEntryMutation() {
+  return useCareerSectionMutation((request: CareerCreateSectionEntryRequest) =>
+    careerProfileService.createSectionEntry(request),
+  );
+}
+
+export function useUpdateCareerSectionEntryMutation(originProposalId: string) {
+  return useCareerSectionMutation((entry: string) =>
+    careerProfileService.updateSectionEntry(originProposalId, entry),
+  );
+}
+
+export function useDeleteCareerSectionEntryMutation(originProposalId: string) {
+  return useCareerSectionMutation((_: void) =>
+    careerProfileService.deleteSectionEntry(originProposalId),
+  );
 }
 
 export function useTranscribeCareerAudioMutation(sessionId: string) {
