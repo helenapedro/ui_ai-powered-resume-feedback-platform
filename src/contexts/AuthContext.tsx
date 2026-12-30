@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AuthContext, type AuthContextType } from '@/contexts/auth-context';
 import { isAccountQuery } from '@/features/queries/keys';
 import { clearInterviewDrafts } from '@/lib/interview-draft';
+import { clearQuickBuildDrafts } from '@/lib/quick-build-draft';
 import { authService } from '@/services/auth';
 import { sessionService } from '@/services/session';
 import type { User } from '@/types';
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     queryClient.removeQueries({ predicate: (query) => isAccountQuery(query.queryKey) });
     queryClient.getMutationCache().clear();
     clearInterviewDrafts();
+    clearQuickBuildDrafts();
     setAccountEpoch((epoch) => epoch + 1);
   }, [queryClient]);
 

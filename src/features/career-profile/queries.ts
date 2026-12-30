@@ -7,9 +7,11 @@ import { useInvalidatingMutation } from '@/features/queries/useInvalidatingMutat
 import type {
   CareerCancelSessionRequest,
   CareerConfirmProposalRequest,
+  CareerConfirmTextImportRequest,
   CareerCreateSectionEntryRequest,
   CareerResumeImportRequest,
   CareerSubmitTurnRequest,
+  CareerTextImportRequest,
   CareerUpdateExperienceRequest,
 } from '@/types';
 
@@ -59,6 +61,25 @@ export function useImportResumeToCareerProfileMutation() {
   return useMutation({
     mutationFn: (request: CareerResumeImportRequest) =>
       careerProfileService.importFromResume(request),
+  });
+}
+
+export function useImportCareerTextMutation() {
+  return useMutation({
+    mutationFn: (request: CareerTextImportRequest) => careerProfileService.importText(request),
+  });
+}
+
+export function useConfirmCareerTextImportMutation() {
+  return useInvalidatingMutation({
+    mutationFn: ({
+      importId,
+      request,
+    }: {
+      importId: string;
+      request: CareerConfirmTextImportRequest;
+    }) => careerProfileService.confirmTextImport(importId, request),
+    getQueryKeys: () => [queryKeys.careerProfile.profile],
   });
 }
 
