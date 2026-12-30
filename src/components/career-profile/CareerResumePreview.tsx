@@ -4,6 +4,7 @@ import {
   CAREER_SECTION_KINDS,
   careerSectionEntries,
   groupCareerProfileItems,
+  responsibilityLines,
 } from '@/lib/career-profile';
 import type { CareerProfileItemResponse, CareerSectionKind } from '@/types';
 
@@ -22,14 +23,8 @@ const SECTION_TITLES: Record<CareerSectionKind, TranslationKey> = {
   skills: 'careerProfile.sectionSkills',
 };
 
-const lines = (value = '') =>
-  value
-    .split('\n')
-    .map((line) => line.replace(/^\s*[-•]\s*/, '').trim())
-    .filter(Boolean);
-
 function Job({ job }: { job: PreviewJob }) {
-  const bullets = lines(job.responsibilities);
+  const bullets = responsibilityLines(job.responsibilities);
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">

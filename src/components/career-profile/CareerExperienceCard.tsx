@@ -23,7 +23,7 @@ import {
   useUpdateCareerExperienceMutation,
 } from '@/features/career-profile/queries';
 import { useToast } from '@/hooks/use-toast';
-import type { CareerExperience } from '@/lib/career-profile';
+import { responsibilityLines, type CareerExperience } from '@/lib/career-profile';
 import type { CareerFactField } from '@/types';
 
 const FIELD_LABEL_KEYS: Record<CareerFactField, TranslationKey> = {
@@ -115,6 +115,7 @@ export function CareerExperienceCard({ experience }: CareerExperienceCardProps) 
     });
   };
 
+  const responsibilities = responsibilityLines(experience.responsibilities);
   const hasDates = Boolean(experience.startDate || experience.endDate);
   const dateRange = hasDates
     ? [experience.startDate, experience.endDate ?? t('careerProfile.present')].filter(Boolean).join(' - ')
@@ -169,21 +170,24 @@ export function CareerExperienceCard({ experience }: CareerExperienceCardProps) 
           </div>
         ) : (
           <>
-            <div className="flex items-start gap-3">
-              <Briefcase className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
-              <div className="flex-1 space-y-1">
-                <h2 className="text-lg font-semibold leading-tight">
-                  {experience.employer ?? t('careerProfile.untitledExperience')}
-                </h2>
-                {experience.jobTitle ? (
-                  <p className="text-sm text-muted-foreground">{experience.jobTitle}</p>
-                ) : null}
-                {dateRange ? <p className="text-sm text-muted-foreground">{dateRange}</p> : null}
-                {experience.edited ? (
-                  <p className="text-xs text-muted-foreground">{t('careerProfile.edited')}</p>
-                ) : null}
+            {/* On a phone the buttons go below, or they run off the card. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <Briefcase className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                <div className="min-w-0 flex-1 space-y-1 break-words">
+                  <h2 className="text-lg font-semibold leading-tight">
+                    {experience.employer ?? t('careerProfile.untitledExperience')}
+                  </h2>
+                  {experience.jobTitle ? (
+                    <p className="text-sm text-muted-foreground">{experience.jobTitle}</p>
+                  ) : null}
+                  {dateRange ? <p className="text-sm text-muted-foreground">{dateRange}</p> : null}
+                  {experience.edited ? (
+                    <p className="text-xs text-muted-foreground">{t('careerProfile.edited')}</p>
+                  ) : null}
+                </div>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={startEditing}>
                   <Pencil className="mr-2 h-4 w-4" />
                   {t('careerInterview.edit')}
@@ -219,10 +223,12 @@ export function CareerExperienceCard({ experience }: CareerExperienceCardProps) 
                 </AlertDialog>
               </div>
             </div>
-            {experience.responsibilities ? (
-              <p className="mt-4 whitespace-pre-line text-sm text-muted-foreground">
-                {experience.responsibilities}
-              </p>
+            {responsibilities.length > 0 ? (
+              <ul className="mt-4 list-disc space-y-1 break-words pl-5 text-sm text-muted-foreground">
+                {responsibilities.map((line, index) => (
+                  <li key={index}>{line}</li>
+                ))}
+              </ul>
             ) : null}
           </>
         )}
