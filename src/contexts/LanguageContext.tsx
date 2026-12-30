@@ -297,6 +297,12 @@ export type TranslationKey =
   | 'careerProfile.deleteEntryDescription'
   | 'careerProfile.deleteEntryErrorTitle'
   | 'careerProfile.pasteText'
+  | 'careerProfile.summary'
+  | 'careerProfile.summaryEmpty'
+  | 'careerProfile.summaryAdd'
+  | 'careerProfile.summaryEdit'
+  | 'careerProfile.summaryHint'
+  | 'careerProfile.summaryCount'
   | 'careerResumes.title'
   | 'careerResumes.description'
   | 'careerResumes.emptyTitle'
@@ -744,6 +750,12 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteEntryDescription': '"{entry}" will be removed from your profile. This cannot be undone.',
     'careerProfile.deleteEntryErrorTitle': 'Unable to delete entry',
     'careerProfile.pasteText': 'Paste CV text',
+    'careerProfile.summary': 'Professional Summary',
+    'careerProfile.summaryEmpty': 'A few sentences about you, shown at the top of your resume. Optional.',
+    'careerProfile.summaryAdd': 'Write summary',
+    'careerProfile.summaryEdit': 'Edit summary',
+    'careerProfile.summaryHint': 'To remove the summary, clear the text and save.',
+    'careerProfile.summaryCount': '{count} of {max} characters',
     'careerResumes.title': 'Create your resume',
     'careerResumes.description': 'Turn your confirmed career profile into a PDF.',
     'careerResumes.emptyTitle': 'Your career profile is still empty',
@@ -1207,6 +1219,12 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteEntryDescription': '"{entry}" será removida do teu perfil. Esta ação não pode ser desfeita.',
     'careerProfile.deleteEntryErrorTitle': 'Não foi possível eliminar a entrada',
     'careerProfile.pasteText': 'Colar texto do CV',
+    'careerProfile.summary': 'Resumo Profissional',
+    'careerProfile.summaryEmpty': 'Algumas frases sobre ti, no início do teu CV. Opcional.',
+    'careerProfile.summaryAdd': 'Escrever resumo',
+    'careerProfile.summaryEdit': 'Editar resumo',
+    'careerProfile.summaryHint': 'Para remover o resumo, apaga o texto e guarda.',
+    'careerProfile.summaryCount': '{count} de {max} caracteres',
     'careerResumes.title': 'Cria o teu CV',
     'careerResumes.description': 'Transforma o teu perfil de carreira confirmado num PDF.',
     'careerResumes.emptyTitle': 'O teu perfil de carreira ainda está vazio',

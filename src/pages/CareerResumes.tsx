@@ -14,7 +14,7 @@ import { useResumeGeneration } from '@/features/career-profile/useResumeGenerati
 import { useToast } from '@/hooks/use-toast';
 import { resumeService } from '@/services/resumes';
 import { sessionService } from '@/services/session';
-import type { CareerProfileItemResponse } from '@/types';
+import type { CareerProfileResponse } from '@/types';
 
 /** Turns the confirmed career profile into a PDF resume. */
 export default function CareerResumes() {
@@ -66,19 +66,19 @@ export default function CareerResumes() {
             </CardContent>
           </Card>
         ) : (
-          <CreateResume items={profile.items} />
+          <CreateResume profile={profile} />
         )}
       </main>
     </div>
   );
 }
 
-function CreateResume({ items }: { items: CareerProfileItemResponse[] }) {
+function CreateResume({ profile }: { profile: CareerProfileResponse }) {
   const { language, t } = useLanguage();
   const { toast } = useToast();
   const { data: currentUser } = useCurrentUserQuery();
   const [isDownloading, setIsDownloading] = useState(false);
-  const generation = useResumeGeneration(items);
+  const generation = useResumeGeneration(profile);
   const { done } = generation;
   const name = currentUser?.fullName?.trim() || null;
 
@@ -198,7 +198,12 @@ function CreateResume({ items }: { items: CareerProfileItemResponse[] }) {
       </Card>
 
       <div className="min-w-0 space-y-3">
-        <CareerResumePreview name={name} items={items} pendingFacts={null} />
+        <CareerResumePreview
+          name={name}
+          summary={profile.summary}
+          items={profile.items}
+          pendingFacts={null}
+        />
         <p className="text-xs text-muted-foreground">
           {t('careerResumes.previewNote')}{' '}
           <Link

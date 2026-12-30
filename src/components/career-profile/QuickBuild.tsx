@@ -162,6 +162,7 @@ export function QuickBuild({ onGoGuided }: { onGoGuided: () => void }) {
       >
         <CareerResumePreview
           name={currentUser?.fullName?.trim() || null}
+          summary={profile?.summary ?? null}
           items={profile?.items ?? []}
           pendingFacts={null}
         />

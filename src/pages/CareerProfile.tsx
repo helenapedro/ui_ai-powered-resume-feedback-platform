@@ -4,6 +4,7 @@ import { Briefcase, FileText, Loader2, Plus, Upload } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { CareerExperienceCard } from '@/components/career-profile/CareerExperienceCard';
 import { CareerSectionCard } from '@/components/career-profile/CareerSectionCard';
+import { CareerSummaryCard } from '@/components/career-profile/CareerSummaryCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useCareerProfileQuery, useCurrentUserQuery } from '@/features/career-profile/queries';
@@ -80,6 +81,7 @@ export default function CareerProfile() {
           </Card>
         ) : (
           <div className="space-y-6">
+            <CareerSummaryCard summary={data.summary} />
             {experiences.length === 0 ? (
               <Card>
                 <CardContent className="flex flex-col items-center gap-2 p-6 text-center">

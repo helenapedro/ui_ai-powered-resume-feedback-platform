@@ -128,10 +128,10 @@ export function useDeleteCareerExperienceMutation(originProposalId: string) {
 
 /**
  * Stays pending until the profile is read again, so the page never shows
- * the old entry after a save. After a failure it is read again too: the
+ * the old text after a save. After a failure it is read again too: the
  * entry may be gone, deleted in another tab.
  */
-function useCareerSectionMutation<TData, TVariables>(
+function useCareerEditMutation<TData, TVariables>(
   mutationFn: (variables: TVariables) => Promise<TData>,
 ) {
   const queryClient = useQueryClient();
@@ -144,20 +144,26 @@ function useCareerSectionMutation<TData, TVariables>(
   });
 }
 
+export function useUpdateCareerSummaryMutation() {
+  return useCareerEditMutation((summary: string | null) =>
+    careerProfileService.updateSummary(summary),
+  );
+}
+
 export function useCreateCareerSectionEntryMutation() {
-  return useCareerSectionMutation((request: CareerCreateSectionEntryRequest) =>
+  return useCareerEditMutation((request: CareerCreateSectionEntryRequest) =>
     careerProfileService.createSectionEntry(request),
   );
 }
 
 export function useUpdateCareerSectionEntryMutation(originProposalId: string) {
-  return useCareerSectionMutation((entry: string) =>
+  return useCareerEditMutation((entry: string) =>
     careerProfileService.updateSectionEntry(originProposalId, entry),
   );
 }
 
 export function useDeleteCareerSectionEntryMutation(originProposalId: string) {
-  return useCareerSectionMutation((_: void) =>
+  return useCareerEditMutation((_: void) =>
     careerProfileService.deleteSectionEntry(originProposalId),
   );
 }
