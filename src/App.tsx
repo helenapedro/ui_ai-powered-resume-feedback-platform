@@ -16,10 +16,19 @@ import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import CareerProfile from "./pages/CareerProfile";
 import CareerInterview from "./pages/CareerInterview";
+import { ApiError } from "./services/api-errors";
 import NotFound from "./pages/NotFound";
 import LegalPage from "./pages/Legal";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Three tries more, as by default, but asking again never lifts a 403.
+      retry: (failures, error) =>
+        failures < 3 && !(error instanceof ApiError && error.status === 403),
+    },
+  },
+});
 
 function App() {
   return (

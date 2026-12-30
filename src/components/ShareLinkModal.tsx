@@ -79,12 +79,17 @@ export function ShareLinkModal({
       };
 
   const handleSubmit = async () => {
-    await onSubmit({
-      permission,
-      allowDownload,
-      expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
-      maxUses: maxUses ? parseInt(maxUses, 10) : null,
-    });
+    try {
+      await onSubmit({
+        permission,
+        allowDownload,
+        expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+        maxUses: maxUses ? parseInt(maxUses, 10) : null,
+      });
+    } catch {
+      // Already reported. Keep the form as it is for another try.
+      return;
+    }
     setPermission('VIEW');
     setAllowDownload(true);
     setMaxUses('');

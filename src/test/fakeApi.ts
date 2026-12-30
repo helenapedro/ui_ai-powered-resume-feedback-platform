@@ -34,6 +34,7 @@ const accountOf = (token: string) =>
 export function installFakeApi() {
   const calls: FakeCall[] = [];
   const refused = new Set<string>();
+  const forbidden = new Set<string>();
   /** Holds back the answer to a route until the returned function runs. */
   const gates = new Map<string, Promise<void>>();
   const answered: string[] = [];
@@ -66,6 +67,10 @@ export function installFakeApi() {
     }
     // Spring answers a call without a token with 403.
     if (!name) return failure(403, 'FORBIDDEN');
+
+    if (forbidden.has(route)) {
+      return json(403, { status: 403, code: 'FORBIDDEN', message: `Refused: ${route}`, traceId: '' });
+    }
 
     const session = {
       sessionId: `${name}-session`,
@@ -147,6 +152,8 @@ export function installFakeApi() {
     answered,
     callsTo: (route: string) => calls.filter((call) => call.route === route),
     refuse: (token: string) => refused.add(token),
+    /** Refuses one action to a signed-in account, as for the read-only demo. */
+    forbid: (route: string) => forbidden.add(route),
     hold(route: string): () => void {
       let release!: () => void;
       gates.set(route, new Promise((resolve) => (release = resolve)));

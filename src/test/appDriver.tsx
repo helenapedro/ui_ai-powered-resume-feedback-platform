@@ -33,10 +33,7 @@ export function goTo(path: string) {
   });
 }
 
-/**
- * An interview opened by deep link. Without a session id the page starts
- * one on mount, which never completes under StrictMode's double mount.
- */
+/** An interview opened by deep link, so it does not start a new one. */
 export const interviewOf = (name: string) =>
   `/career-profile/interview?sessionId=${name}-session`;
 

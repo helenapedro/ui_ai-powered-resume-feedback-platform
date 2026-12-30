@@ -240,8 +240,13 @@ export function useCareerInterview() {
 
   useEffect(() => {
     if (startAttemptedRef.current || initialSessionId) return;
-    startAttemptedRef.current = true;
-    startSession();
+    // Deferred, because StrictMode mounts twice in development: the first
+    // mount would send the request and never hear the answer.
+    const timer = window.setTimeout(() => {
+      startAttemptedRef.current = true;
+      startSession();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [startSession, initialSessionId]);
 
   const detail: CareerSessionDetailResponse | undefined = sessionQuery.data;

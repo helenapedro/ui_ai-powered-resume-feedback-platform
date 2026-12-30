@@ -132,6 +132,9 @@ export type TranslationKey =
   | 'details.delete'
   | 'details.deleteResumeTitle'
   | 'details.deleteResumeDescription'
+  | 'details.deleteError'
+  | 'details.shareError'
+  | 'details.revokeError'
   | 'details.cancel'
   | 'preview.title'
   | 'preview.version'
@@ -370,6 +373,9 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.delete': 'Delete',
     'details.deleteResumeTitle': 'Delete resume?',
     'details.deleteResumeDescription': 'This action cannot be undone. All versions will be removed.',
+    'details.deleteError': 'Unable to delete resume',
+    'details.shareError': 'Unable to create share link',
+    'details.revokeError': 'Unable to revoke link',
     'details.cancel': 'Cancel',
     'preview.title': 'Resume Preview',
     'preview.version': 'Version',
@@ -620,6 +626,9 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.delete': 'Eliminar',
     'details.deleteResumeTitle': 'Eliminar CV?',
     'details.deleteResumeDescription': 'Esta acao nao pode ser desfeita. Todas as versoes serao removidas.',
+    'details.deleteError': 'Nao foi possivel eliminar o CV',
+    'details.shareError': 'Nao foi possivel criar o link de partilha',
+    'details.revokeError': 'Nao foi possivel revogar o link',
     'details.cancel': 'Cancelar',
     'preview.title': 'Pre-visualizacao do CV',
     'preview.version': 'Versao',
