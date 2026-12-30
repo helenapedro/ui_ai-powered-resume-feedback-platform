@@ -58,7 +58,9 @@ export function throwApiError(
   errorData: ApiErrorResponse,
   sentToken: string | null
 ): never {
-  if (response.status === 401 || response.status === 403) {
+  // Only 401 is about the session. A 403 means the account is known but may
+  // not do this, so it is reported like any other error.
+  if (response.status === 401) {
     // A late refusal of an older token, or of a call without one, says
     // nothing about the account signed in now.
     if (sentToken !== null && sentToken === sessionService.getToken()) {

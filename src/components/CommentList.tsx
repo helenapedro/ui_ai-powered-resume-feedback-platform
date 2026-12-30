@@ -74,7 +74,8 @@ export function CommentList({
   const [deniedDeleteIds, setDeniedDeleteIds] = useState<string[]>([]);
   const copy = language === 'pt'
     ? {
-        forbidden: 'So pode editar os seus proprios comentarios.',
+        forbidden: 'Nao tem permissao para alterar este comentario.',
+        addError: 'Nao foi possivel adicionar o comentario.',
         updateError: 'Nao foi possivel atualizar o comentario.',
         deleteError: 'Nao foi possivel eliminar o comentario.',
         guestPlaceholder: 'O seu nome (ex.: Recruiter, Hiring Manager)',
@@ -91,7 +92,8 @@ export function CommentList({
         save: 'Guardar',
       }
     : {
-        forbidden: 'You can only edit your own comments.',
+        forbidden: 'You do not have permission to change this comment.',
+        addError: 'Unable to add comment.',
         updateError: 'Unable to update comment.',
         deleteError: 'Unable to delete comment.',
         guestPlaceholder: 'Your name (e.g. Recruiter, Hiring Manager)',
@@ -111,10 +113,13 @@ export function CommentList({
   const handleSubmit = async () => {
     if (!newComment.trim()) return;
     setIsSubmitting(true);
+    setActionError(null);
     try {
       await onAddComment(newComment, user ? undefined : guestLabel || undefined);
       setNewComment('');
       setGuestLabel('');
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : copy.addError);
     } finally {
       setIsSubmitting(false);
     }
@@ -205,11 +210,12 @@ export function CommentList({
         </div>
       </div>
 
+      {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
+
       {comments.length === 0 ? (
         <p className="text-center text-muted-foreground py-8">{copy.empty}</p>
       ) : (
         <div className="space-y-4">
-          {actionError && <p className="text-sm text-destructive">{actionError}</p>}
           {comments.map((comment) => {
             const commentId = comment.id;
             const canEdit =

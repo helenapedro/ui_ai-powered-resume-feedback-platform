@@ -47,16 +47,9 @@ export default function SharedResume() {
 
   const handleAddComment = useCallback(
     async (content: string) => {
-      try {
-        await addCommentMutation.mutateAsync(content);
-        toast({ title: 'Comment added!' });
-      } catch (err) {
-        toast({
-          variant: 'destructive',
-          title: 'Unable to add comment',
-          description: err instanceof Error ? err.message : 'Please try again.',
-        });
-      }
+      // CommentList reports a failure and keeps the text.
+      await addCommentMutation.mutateAsync(content);
+      toast({ title: 'Comment added!' });
     },
     [addCommentMutation, toast]
   );

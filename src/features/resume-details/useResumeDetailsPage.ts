@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { resumeService } from '@/services/resumes';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { sessionService } from '@/services/session';
 import {
   useAddCommentMutation,
@@ -24,6 +25,16 @@ export function useResumeDetailsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
+  const showError = useCallback(
+    (title: string, error: unknown) =>
+      toast({
+        variant: 'destructive',
+        title,
+        description: error instanceof Error ? error.message : undefined,
+      }),
+    [toast]
+  );
   const token = sessionService.getToken();
   const [previewVersionId, setPreviewVersionId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -184,12 +195,18 @@ export function useResumeDetailsPage() {
         return;
       }
 
-      const newLink = await createShareLinkMutation.mutateAsync({
-        permission: data.permission,
-        allowDownload: data.allowDownload,
-        expiresAt: data.expiresAt,
-        maxUses: data.maxUses,
-      });
+      const newLink = await createShareLinkMutation
+        .mutateAsync({
+          permission: data.permission,
+          allowDownload: data.allowDownload,
+          expiresAt: data.expiresAt,
+          maxUses: data.maxUses,
+        })
+        .catch((error) => {
+          showError(t('details.shareError'), error);
+          // The form stays open with what was entered.
+          throw error;
+        });
 
       const url = `${window.location.origin}/share/${newLink.token}`;
       await navigator.clipboard.writeText(url);
@@ -198,7 +215,7 @@ export function useResumeDetailsPage() {
         description: 'The share link was copied to your clipboard.',
       });
     },
-    [createShareLinkMutation, id, toast]
+    [createShareLinkMutation, id, showError, t, toast]
   );
 
   const handleRevokeLink = useCallback(
@@ -207,10 +224,14 @@ export function useResumeDetailsPage() {
         return;
       }
 
-      await revokeShareLinkMutation.mutateAsync(linkId);
-      toast({ title: 'Link revoked' });
+      try {
+        await revokeShareLinkMutation.mutateAsync(linkId);
+        toast({ title: 'Link revoked' });
+      } catch (error) {
+        showError(t('details.revokeError'), error);
+      }
     },
-    [id, revokeShareLinkMutation, toast]
+    [id, revokeShareLinkMutation, showError, t, toast]
   );
 
   const handleDeleteResume = useCallback(async () => {
@@ -218,10 +239,15 @@ export function useResumeDetailsPage() {
       return;
     }
 
-    await deleteResumeMutation.mutateAsync(id);
+    try {
+      await deleteResumeMutation.mutateAsync(id);
+    } catch (error) {
+      showError(t('details.deleteError'), error);
+      return;
+    }
     toast({ title: 'Resume deleted' });
     navigate('/my-resumes');
-  }, [deleteResumeMutation, id, navigate, toast]);
+  }, [deleteResumeMutation, id, navigate, showError, t, toast]);
 
   const handleDownloadVersion = useCallback(
     async (versionId: string, filename?: string) => {
