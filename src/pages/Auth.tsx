@@ -29,7 +29,7 @@ export default function Auth() {
 }
 
 function AuthPage() {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get('redirect') || DEFAULT_REDIRECT;
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -105,31 +105,31 @@ function AuthPage() {
 
   const copy = language === 'pt'
     ? {
-        badge: 'Revisao de CV com IA e historico de versoes',
-        intro: 'Carregue drafts, acompanhe feedback, recolha comentarios e partilhe a versao exata em revisao.',
+        badge: 'Revisão de CV com IA e histórico de versões',
+        intro: 'Carregue drafts, acompanhe feedback, recolha comentários e partilhe a versão exata em revisão.',
         featured: 'Destacado no Handshake AI Showcase',
-        featuredDescription: 'Projeto destacado no showcase de IA da Handshake pela abordagem de revisao de CV com versoes.',
-        removeProfilesTitle: 'Remover perfis deste browser',
+        featuredDescription: 'Projeto destacado no showcase de IA da Handshake pela abordagem de revisão de CV com versões.',
+        removeProfilesTitle: 'Remover perfis deste navegador',
         removeProfilesDescription: 'Remova o acesso guardado neste dispositivo. Pode entrar novamente a qualquer momento.',
         remove: 'Remover',
-        noSavedProfile: 'Nenhum perfil guardado foi encontrado neste browser.',
+        noSavedProfile: 'Nenhum perfil guardado foi encontrado neste navegador.',
         workspaceTitle: 'Entrar no workspace',
-        workspaceDescription: 'Entre para gerir CVs, versoes, feedback e revisoes partilhadas.',
+        workspaceDescription: 'Entre para gerir CVs, versões, feedback e revisões partilhadas.',
         google: 'Continuar com Google',
         email: 'Continuar com email',
         back: 'Voltar',
         language: 'EN',
-        feedbackTitle: 'Feedback ligado a versao',
-        feedbackDescription: 'Cada revisao fica presa a uma versao especifica do CV.',
+        feedbackTitle: 'Feedback ligado à versão',
+        feedbackDescription: 'Cada revisão fica ligada a uma versão específica do CV.',
         progressTitle: 'Progresso entre drafts',
         progressDescription: 'Compare o que melhorou, o que continua fraco e o que apareceu de novo.',
-        previewTitle: 'Contexto num so lugar',
-        previewDescription: 'Preview, download, comentarios e historico ficam juntos.',
+        previewTitle: 'Contexto num só lugar',
+        previewDescription: 'Pré-visualização, download, comentários e histórico ficam juntos.',
         shareTitle: 'Partilha controlada',
-        shareDescription: 'Crie links de revisao, controle acesso e revogue quando necessario.',
+        shareDescription: 'Crie links de revisao, controle acesso e revogue quando necessário.',
         careerTitle: 'Crie o seu perfil de carreira',
-        careerDescription: 'Ainda nao tem um CV? Responda a algumas perguntas e o agente cria o seu perfil por si.',
-        careerIntro: 'Ainda nao tem um CV? ',
+        careerDescription: 'Ainda não tem um CV? Responda a algumas perguntas e o agente cria o seu perfil por si.',
+        careerIntro: 'Ainda não tem um CV? ',
         careerIntroSuffix: '.',
       }
     : {
@@ -228,7 +228,7 @@ function AuthPage() {
                 variant="ghost"
                 size="icon"
                 className="absolute right-5 top-5 h-11 w-11 rounded-full lg:right-8 lg:top-8"
-                aria-label="Profile settings"
+                aria-label={t('auth.profileSettings')}
               >
                 <Settings className="h-6 w-6" />
               </Button>
@@ -338,13 +338,13 @@ function AuthPage() {
                 <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">
                   {language === 'pt' ? (
                     <>
-                      Ao continuar, voce concorda com os{' '}
+                      Ao continuar, concorda com os{' '}
                       <Link to="/terms" className="font-medium text-primary hover:underline">
-                        Termos de Servico
+                        Termos de Serviço
                       </Link>{' '}
                       e confirma que leu a{' '}
                       <Link to="/privacy" className="font-medium text-primary hover:underline">
-                        Politica de Privacidade
+                        Política de Privacidade
                       </Link>
                       .
                     </>

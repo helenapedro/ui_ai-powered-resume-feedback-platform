@@ -12,10 +12,10 @@ export function ProfileFormActions({ hasChanges, isSaving, onCancelChanges }: Pr
   const { language } = useLanguage();
   const copy = language === 'pt'
     ? {
-        unsaved: 'Tem alteracoes nao guardadas.',
-        saved: 'Tudo esta guardado.',
+        unsaved: 'Tem alterações não guardadas.',
+        saved: 'Tudo está guardado.',
         cancel: 'Cancelar',
-        save: 'Guardar alteracoes',
+        save: 'Guardar alterações',
       }
     : {
         unsaved: 'You have unsaved changes.',
@@ -25,9 +25,9 @@ export function ProfileFormActions({ hasChanges, isSaving, onCancelChanges }: Pr
       };
 
   return (
-    <div className="flex items-center justify-between pt-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
       <p className="text-sm text-muted-foreground">{hasChanges ? copy.unsaved : copy.saved}</p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" disabled={!hasChanges || isSaving} onClick={onCancelChanges}>
           <X className="h-4 w-4 mr-2" />
           {copy.cancel}

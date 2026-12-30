@@ -25,8 +25,8 @@ export function ProfilePhotoCard({
   const copy = language === 'pt'
     ? {
         title: 'Foto de perfil',
-        description: 'Carregue uma imagem PNG, JPG, JPEG ou WEBP ate 2MB.',
-        preview: 'Pre-visualizacao',
+        description: 'Carregue uma imagem PNG, JPG, JPEG ou WEBP até 2 MB.',
+        preview: 'Pré-visualização',
         uploading: 'A carregar...',
         select: 'Selecionar imagem',
       }
@@ -55,7 +55,7 @@ export function ProfilePhotoCard({
           className="hidden"
           onChange={onAvatarUpload}
         />
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Avatar className="h-12 w-12 shrink-0">
             <AvatarImage src={profile?.avatarUrl || undefined} alt={copy.preview} />
             <AvatarFallback className="text-xs bg-muted">{initials}</AvatarFallback>

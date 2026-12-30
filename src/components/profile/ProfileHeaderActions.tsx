@@ -15,7 +15,7 @@ export function ProfileHeaderActions({ displayName, onBack, onRefresh }: Profile
         back: 'Voltar',
         refresh: 'Atualizar',
         title: 'Meu perfil',
-        welcome: `Bem-vindo/a, ${displayName}. Atualize as suas informacoes pessoais e preferencias.`,
+        welcome: `Bem-vindo/a, ${displayName}. Atualize as suas informações pessoais e preferências.`,
       }
     : {
         back: 'Back',

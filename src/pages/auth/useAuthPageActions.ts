@@ -4,7 +4,9 @@ import { useAuth } from '@/contexts/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { userService } from '@/services/users';
 import { sessionService } from '@/services/session';
-import type { AuthTaskMessages } from './constants';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
+import { errorText } from '@/lib/server-errors';
+import { MIN_PASSWORD_LENGTH, type AuthTaskMessages } from './constants';
 import { getFormValue, getRegisterValidationError } from './utils';
 
 type UseAuthPageActionsParams = {
@@ -17,16 +19,17 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
   const { login, register, loginWithGoogle, reactivate } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const showErrorToast = useCallback(
-    (title: string, error: unknown, fallbackError: string) => {
+    (title: TranslationKey, error: unknown, fallbackError: TranslationKey) => {
       toast({
-        title,
-        description: error instanceof Error ? error.message : fallbackError,
+        title: t(title),
+        description: errorText(error, t, fallbackError),
         variant: 'destructive',
       });
     },
-    [toast]
+    [t, toast]
   );
 
   const runAuthTask = useCallback(
@@ -35,8 +38,8 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
       try {
         await action();
         toast({
-          title: messages.successTitle,
-          description: messages.successDescription,
+          title: t(messages.successTitle),
+          description: t(messages.successDescription),
         });
         navigate(redirectTo);
       } catch (error) {
@@ -45,7 +48,7 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
         setIsLoading(false);
       }
     },
-    [navigate, redirectTo, showErrorToast, toast]
+    [navigate, redirectTo, showErrorToast, t, toast]
   );
 
   const decodeGoogleName = useCallback((idToken: string): string | null => {
@@ -85,17 +88,17 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
         await loginWithGoogle(idToken);
         await trySetGoogleFullName(idToken);
         toast({
-          title: 'Signed in with Google',
-          description: 'Welcome back.',
+          title: t('auth.googleSuccessTitle'),
+          description: t('auth.welcomeBack'),
         });
         navigate(redirectTo);
       } catch (error) {
-        showErrorToast('Google sign-in failed', error, 'Unable to authenticate with Google.');
+        showErrorToast('auth.googleErrorTitle', error, 'auth.googleErrorDescription');
       } finally {
         setIsGoogleLoading(false);
       }
     },
-    [loginWithGoogle, navigate, redirectTo, showErrorToast, toast, trySetGoogleFullName]
+    [loginWithGoogle, navigate, redirectTo, showErrorToast, t, toast, trySetGoogleFullName]
   );
 
   const handleLogin = useCallback(
@@ -106,10 +109,10 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
       const password = getFormValue(formData, 'password');
 
       await runAuthTask(() => login(email, password), {
-        successTitle: 'Signed in',
-        successDescription: 'Welcome back.',
-        errorTitle: 'Login failed',
-        fallbackError: 'Invalid credentials.',
+        successTitle: 'auth.loginSuccessTitle',
+        successDescription: 'auth.welcomeBack',
+        errorTitle: 'auth.loginErrorTitle',
+        fallbackError: 'auth.invalidCredentials',
       });
     },
     [login, runAuthTask]
@@ -126,21 +129,21 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
 
       if (validationError) {
         toast({
-          title: 'Registration error',
-          description: validationError,
+          title: t('auth.registerInvalidTitle'),
+          description: t(validationError, { min: MIN_PASSWORD_LENGTH }),
           variant: 'destructive',
         });
         return;
       }
 
       await runAuthTask(() => register(email, password), {
-        successTitle: 'Account created',
-        successDescription: 'You have been signed in automatically.',
-        errorTitle: 'Registration failed',
-        fallbackError: 'Unable to create your account.',
+        successTitle: 'auth.registerSuccessTitle',
+        successDescription: 'auth.registerSuccessDescription',
+        errorTitle: 'auth.registerErrorTitle',
+        fallbackError: 'auth.registerErrorDescription',
       });
     },
-    [register, runAuthTask, toast]
+    [register, runAuthTask, t, toast]
   );
 
   const handleReactivate = useCallback(
@@ -151,10 +154,10 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
       const password = getFormValue(formData, 'password');
 
       await runAuthTask(() => reactivate(email, password), {
-        successTitle: 'Account reactivated',
-        successDescription: 'Your account has been successfully reactivated.',
-        errorTitle: 'Reactivation failed',
-        fallbackError: 'Unable to reactivate your account.',
+        successTitle: 'auth.reactivateSuccessTitle',
+        successDescription: 'auth.reactivateSuccessDescription',
+        errorTitle: 'auth.reactivateErrorTitle',
+        fallbackError: 'auth.reactivateErrorDescription',
       });
     },
     [reactivate, runAuthTask]
@@ -169,9 +172,9 @@ export function useAuthPageActions({ redirectTo }: UseAuthPageActionsParams) {
     handleGoogleCredential,
     showMissingGoogleCredentialError: () =>
       showErrorToast(
-        'Google sign-in failed',
+        'auth.googleErrorTitle',
         null,
-        'No authentication token was received from Google.'
+        'auth.googleNoToken'
       ),
   };
 }
