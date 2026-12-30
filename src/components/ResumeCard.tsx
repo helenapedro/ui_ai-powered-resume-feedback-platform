@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { FileText, Calendar, Eye, Pin, Upload, ArrowRight, Briefcase, Loader2 } from 'lucide-react';
 import type { ResumeSummary } from '@/types';
-import { format } from 'date-fns';
+import { formatDate } from '@/lib/dates';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ResumeCardProps {
@@ -28,16 +28,16 @@ export function ResumeCard({
   const { language } = useLanguage();
   const copy = language === 'pt'
     ? {
-        untitled: 'CV sem titulo',
+        untitled: 'CV sem título',
         pinned: 'Fixado',
         activeWorkflow: 'Fluxo ativo',
-        noActiveVersion: 'Sem versao ativa',
+        noActiveVersion: 'Sem versão ativa',
         unpin: 'Desafixar do topo',
         pin: 'Fixar no topo',
         open: 'Abrir',
-        addVersion: 'Adicionar versao',
+        addVersion: 'Adicionar versão',
         buildCareerProfile: 'Criar perfil de carreira a partir deste CV',
-        buildCareerProfileNoVersion: 'Adiciona uma versao ativa para criar o perfil de carreira a partir deste CV',
+        buildCareerProfileNoVersion: 'Adicione uma versão ativa para criar o perfil de carreira a partir deste CV',
       }
     : {
         untitled: 'Untitled resume',
@@ -70,7 +70,7 @@ export function ResumeCard({
             </div>
             <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
               <Calendar className="h-3.5 w-3.5" />
-              <span>{format(new Date(resume.createdAt), 'MMM dd, yyyy')}</span>
+              <span>{formatDate(resume.createdAt, language)}</span>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Badge variant={resume.currentVersionId ? 'secondary' : 'outline'} className="text-xs">

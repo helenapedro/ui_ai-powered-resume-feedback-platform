@@ -84,11 +84,11 @@ export function useResumeDetailsPage() {
 
     toast({
       variant: 'destructive',
-      title: 'Unable to load resume',
-      description: resumeQuery.error instanceof Error ? resumeQuery.error.message : 'Please try again.',
+      title: t('details.loadError'),
+      description: resumeQuery.error instanceof Error ? resumeQuery.error.message : t('details.tryAgain'),
     });
     navigate('/my-resumes');
-  }, [navigate, resumeQuery.error, toast]);
+  }, [navigate, resumeQuery.error, t, toast]);
 
   const currentVersion = useMemo(
     () => versions.find((version) => version.id === resume?.currentVersionId),
@@ -211,8 +211,8 @@ export function useResumeDetailsPage() {
       const url = `${window.location.origin}/share/${newLink.token}`;
       await navigator.clipboard.writeText(url);
       toast({
-        title: 'Link created and copied',
-        description: 'The share link was copied to your clipboard.',
+        title: t('details.linkCreatedTitle'),
+        description: t('details.linkCreatedDescription'),
       });
     },
     [createShareLinkMutation, id, showError, t, toast]
@@ -226,7 +226,7 @@ export function useResumeDetailsPage() {
 
       try {
         await revokeShareLinkMutation.mutateAsync(linkId);
-        toast({ title: 'Link revoked' });
+        toast({ title: t('details.linkRevoked') });
       } catch (error) {
         showError(t('details.revokeError'), error);
       }
@@ -245,7 +245,7 @@ export function useResumeDetailsPage() {
       showError(t('details.deleteError'), error);
       return;
     }
-    toast({ title: 'Resume deleted' });
+    toast({ title: t('details.resumeDeleted') });
     navigate('/my-resumes');
   }, [deleteResumeMutation, id, navigate, showError, t, toast]);
 

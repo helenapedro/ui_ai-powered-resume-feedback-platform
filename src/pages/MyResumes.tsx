@@ -14,7 +14,7 @@ import { useImportResumeToCareerProfileMutation } from '@/features/career-profil
 import { ApiError } from '@/services/api-errors';
 import type { ResumeSummary } from '@/types';
 import { Briefcase, Calendar, FileText, Pin, Plus, Search, Upload } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { formatTimeAgo } from '@/lib/dates';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function MyResumes() {
@@ -24,7 +24,7 @@ export default function MyResumes() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { data: resumes = [], isLoading, error } = useResumesQuery();
   const importResumeMutation = useImportResumeToCareerProfileMutation();
 
@@ -175,12 +175,12 @@ export default function MyResumes() {
               </div>
             </div>
 
-            <div className="mt-6 grid gap-3 md:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
               <DashboardStat label={t('resumes.totalWorkflows')} value={resumes.length.toString()} icon={FileText} />
               <DashboardStat label={t('resumes.activeWorkflows')} value={activeResumeCount.toString()} icon={Upload} />
               <DashboardStat
                 label={t('resumes.newestWorkflow')}
-                value={latestResume ? formatDistanceToNow(new Date(latestResume.createdAt), { addSuffix: true }) : t('resumes.noneYet')}
+                value={latestResume ? formatTimeAgo(latestResume.createdAt, language) : t('resumes.noneYet')}
                 icon={Calendar}
               />
             </div>
@@ -233,7 +233,9 @@ export default function MyResumes() {
                   title={isSearching ? t('resumes.searchResults') : pinnedResumes.length > 0 ? t('resumes.allWorkflows') : t('resumes.recentWorkflows')}
                   description={
                     isSearching
-                      ? `${filteredResumes.length} matching workflow${filteredResumes.length === 1 ? '' : 's'}`
+                      ? filteredResumes.length === 1
+                        ? t('resumes.matchingOne')
+                        : t('resumes.matchingMany', { count: filteredResumes.length })
                       : t('resumes.sortedDescription')
                   }
                   icon={FileText}

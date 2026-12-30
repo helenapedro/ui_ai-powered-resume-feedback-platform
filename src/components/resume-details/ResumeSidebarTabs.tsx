@@ -52,7 +52,7 @@ export function ResumeSidebarTabs({
   sharedLinks,
   versions,
 }: ResumeSidebarTabsProps) {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const copy = language === 'pt'
     ? {
         versions: 'Versões',
@@ -62,6 +62,7 @@ export function ResumeSidebarTabs({
         targets: 'Alvos',
         share: 'Partilhar',
         activeShareLinks: 'Links ativos de partilha',
+        activeLink: 'link ativo',
         activeLinks: 'links ativos',
         newLink: 'Novo link',
       }
@@ -73,6 +74,7 @@ export function ResumeSidebarTabs({
         targets: 'Targets',
         share: 'Share',
         activeShareLinks: 'Active share links',
+        activeLink: 'active link',
         activeLinks: 'active links',
         newLink: 'New Link',
       };
@@ -104,7 +106,7 @@ export function ResumeSidebarTabs({
         ) : (
           <Card>
             <CardContent className="flex min-h-40 items-center justify-center text-sm text-muted-foreground">
-              Select a version to review AI feedback.
+              {t('details.selectReviewVersion')}
             </CardContent>
           </Card>
         )}
@@ -158,7 +160,7 @@ export function ResumeSidebarTabs({
                 <Link2 className="h-4 w-4" />
                 {copy.activeShareLinks}
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">{activeShareLinksCount} {copy.activeLinks}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{activeShareLinksCount} {activeShareLinksCount === 1 ? copy.activeLink : copy.activeLinks}</p>
             </div>
             <Button size="sm" onClick={onOpenShareModal}>
               <Share2 className="mr-2 h-4 w-4" />

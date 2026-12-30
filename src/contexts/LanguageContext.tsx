@@ -137,6 +137,30 @@ export type TranslationKey =
   | 'details.shareError'
   | 'details.revokeError'
   | 'details.cancel'
+  | 'upload.targetedTitle'
+  | 'upload.targetedDescription'
+  | 'upload.addTargetedVersion'
+  | 'upload.invalidTypeTitle'
+  | 'upload.invalidTypeDescription'
+  | 'upload.tooLargeTitle'
+  | 'upload.tooLargeDescription'
+  | 'upload.targetedAddedTitle'
+  | 'upload.targetedAddedDescription'
+  | 'upload.versionAddedTitle'
+  | 'upload.versionAddedDescription'
+  | 'upload.createdTitle'
+  | 'upload.createdDescription'
+  | 'upload.errorTitle'
+  | 'upload.errorDescription'
+  | 'resumes.matchingOne'
+  | 'resumes.matchingMany'
+  | 'details.loadError'
+  | 'details.tryAgain'
+  | 'details.linkCreatedTitle'
+  | 'details.linkCreatedDescription'
+  | 'details.linkRevoked'
+  | 'details.resumeDeleted'
+  | 'details.selectReviewVersion'
   | 'preview.title'
   | 'preview.version'
   | 'preview.current'
@@ -435,7 +459,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'upload.addVersionDescription': 'Add a new version to an existing resume',
     'upload.uploadDescription': 'Upload your resume and receive AI feedback in minutes',
     'upload.titleOptional': 'Title (optional)',
-    'upload.titlePlaceholder': 'Example: Backend Developer Resume',
+    'upload.titlePlaceholder': 'Example: Customer Service Resume',
     'upload.dropResume': 'Drag and drop your resume here',
     'upload.browse': 'or click to browse',
     'upload.selectFile': 'Select File',
@@ -482,6 +506,30 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.shareError': 'Unable to create share link',
     'details.revokeError': 'Unable to revoke link',
     'details.cancel': 'Cancel',
+    'upload.targetedTitle': 'Upload targeted version',
+    'upload.targetedDescription': 'Add a new resume version and link it to the selected target opportunity.',
+    'upload.addTargetedVersion': 'Add targeted version',
+    'upload.invalidTypeTitle': 'Invalid file type',
+    'upload.invalidTypeDescription': 'Only PDF files are supported.',
+    'upload.tooLargeTitle': 'File too large',
+    'upload.tooLargeDescription': 'The maximum file size is 10MB.',
+    'upload.targetedAddedTitle': 'Targeted version added',
+    'upload.targetedAddedDescription': 'The new version was linked to the target opportunity.',
+    'upload.versionAddedTitle': 'New version added',
+    'upload.versionAddedDescription': 'The new version was added successfully.',
+    'upload.createdTitle': 'Resume created',
+    'upload.createdDescription': 'Your resume was uploaded successfully.',
+    'upload.errorTitle': 'Unable to upload resume',
+    'upload.errorDescription': 'Please try again.',
+    'resumes.matchingOne': '1 matching workflow',
+    'resumes.matchingMany': '{count} matching workflows',
+    'details.loadError': 'Unable to load resume',
+    'details.tryAgain': 'Please try again.',
+    'details.linkCreatedTitle': 'Link created and copied',
+    'details.linkCreatedDescription': 'The share link was copied to your clipboard.',
+    'details.linkRevoked': 'Link revoked',
+    'details.resumeDeleted': 'Resume deleted',
+    'details.selectReviewVersion': 'Select a version to review AI feedback.',
     'preview.title': 'Resume Preview',
     'preview.version': 'Version',
     'preview.current': 'Current',
@@ -794,37 +842,37 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'progress.statusNoMajorChange': 'Sem grande mudança',
     'progress.statusNeedsReview': 'Precisa de revisão',
     'progress.statusUnknown': 'Desconhecido',
-    'upload.addNewVersion': 'Adicionar nova versao',
+    'upload.addNewVersion': 'Adicionar nova versão',
     'upload.uploadResume': 'Carregar CV',
-    'upload.addVersionDescription': 'Adicione uma nova versao a um CV existente',
+    'upload.addVersionDescription': 'Adicione uma nova versão a um CV existente',
     'upload.uploadDescription': 'Carregue o seu CV e receba feedback da IA em minutos',
-    'upload.titleOptional': 'Titulo (opcional)',
-    'upload.titlePlaceholder': 'Exemplo: CV de Backend Developer',
+    'upload.titleOptional': 'Título (opcional)',
+    'upload.titlePlaceholder': 'Exemplo: CV para atendimento ao cliente',
     'upload.dropResume': 'Arraste e solte o seu CV aqui',
     'upload.browse': 'ou clique para procurar',
     'upload.selectFile': 'Selecionar ficheiro',
-    'upload.pdfLimit': 'PDF | Max 10MB',
+    'upload.pdfLimit': 'PDF | Máx. 10 MB',
     'upload.uploadingResume': 'A carregar CV...',
     'upload.uploading': 'A carregar...',
-    'upload.addVersion': 'Adicionar versao',
-    'resumes.loadErrorTitle': 'Nao foi possivel carregar os CVs',
+    'upload.addVersion': 'Adicionar versão',
+    'resumes.loadErrorTitle': 'Não foi possível carregar os CVs',
     'resumes.loadErrorDescription': 'Tente novamente.',
     'resumes.workflowBadge': 'Fluxos de CV',
     'resumes.title': 'Meu fluxo de CV',
-    'resumes.description': 'Reabra drafts ativos, adicione novas versoes e fixe fluxos importantes para acesso rapido.',
+    'resumes.description': 'Reabra drafts ativos, adicione novas versões e fixe fluxos importantes para acesso rápido.',
     'resumes.searchPlaceholder': 'Pesquisar fluxos',
     'resumes.newResume': 'Novo CV',
     'resumes.totalWorkflows': 'Total de fluxos',
     'resumes.activeWorkflows': 'Fluxos ativos',
     'resumes.newestWorkflow': 'Fluxo mais recente',
     'resumes.noneYet': 'Ainda nenhum',
-    'resumes.emptyTitle': 'Ainda nao tem nenhum fluxo de CV',
+    'resumes.emptyTitle': 'Ainda não tem nenhum fluxo de CV',
     'resumes.emptyDescription':
-      'Carregue o seu primeiro CV para iniciar um fluxo de feedback com versoes, ou crie o seu perfil de carreira se ainda nao tiver um CV.',
+      'Carregue o seu primeiro CV para iniciar um fluxo de feedback com versões, ou crie o seu perfil de carreira se ainda não tiver um CV.',
     'resumes.emptyAction': 'Carregar CV',
     'resumes.emptySecondaryAction': 'Criar o meu perfil de carreira',
     'resumes.noResultsTitle': 'Nenhum fluxo encontrado',
-    'resumes.noResultsDescription': 'Tente pesquisar com outro titulo.',
+    'resumes.noResultsDescription': 'Tente pesquisar com outro título.',
     'resumes.pinned': 'Fixados',
     'resumes.pinnedDescription': 'Fluxos de alta prioridade ficam no topo do dashboard.',
     'resumes.searchResults': 'Resultados da pesquisa',
@@ -846,6 +894,30 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.shareError': 'Não foi possível criar o link de partilha',
     'details.revokeError': 'Não foi possível revogar o link',
     'details.cancel': 'Cancelar',
+    'upload.targetedTitle': 'Carregar versão direcionada',
+    'upload.targetedDescription': 'Adicione uma nova versão do CV e associe-a à oportunidade escolhida.',
+    'upload.addTargetedVersion': 'Adicionar versão direcionada',
+    'upload.invalidTypeTitle': 'Tipo de ficheiro inválido',
+    'upload.invalidTypeDescription': 'Só são aceites ficheiros PDF.',
+    'upload.tooLargeTitle': 'Ficheiro demasiado grande',
+    'upload.tooLargeDescription': 'O tamanho máximo é 10 MB.',
+    'upload.targetedAddedTitle': 'Versão direcionada adicionada',
+    'upload.targetedAddedDescription': 'A nova versão foi associada à oportunidade.',
+    'upload.versionAddedTitle': 'Nova versão adicionada',
+    'upload.versionAddedDescription': 'A nova versão foi adicionada com sucesso.',
+    'upload.createdTitle': 'CV criado',
+    'upload.createdDescription': 'O seu CV foi carregado com sucesso.',
+    'upload.errorTitle': 'Não foi possível carregar o CV',
+    'upload.errorDescription': 'Tente novamente.',
+    'resumes.matchingOne': '1 fluxo encontrado',
+    'resumes.matchingMany': '{count} fluxos encontrados',
+    'details.loadError': 'Não foi possível carregar o CV',
+    'details.tryAgain': 'Tente novamente.',
+    'details.linkCreatedTitle': 'Link criado e copiado',
+    'details.linkCreatedDescription': 'O link de partilha foi copiado para a área de transferência.',
+    'details.linkRevoked': 'Link revogado',
+    'details.resumeDeleted': 'CV eliminado',
+    'details.selectReviewVersion': 'Selecione uma versão para ver o feedback da IA.',
     'preview.title': 'Pré-visualização do CV',
     'preview.version': 'Versão',
     'preview.current': 'Atual',
