@@ -22,7 +22,7 @@ import { LegalLinks } from '@/components/LegalLinks';
 export default function SharedResume() {
   const { token } = useParams<{ token: string }>();
   const { toast } = useToast();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, accountEpoch } = useAuth();
   const sharedResumeQuery = useSharedResumeQuery(token);
   const data = sharedResumeQuery.data ?? null;
   const commentsQuery = useSharedCommentsQuery(token, data?.permission === 'COMMENT' && isAuthenticated);
@@ -165,6 +165,7 @@ export default function SharedResume() {
                 <h3 className="font-semibold mb-4">Comments</h3>
                 {isAuthenticated ? (
                   <CommentList
+                    key={accountEpoch}
                     comments={commentsQuery.data ?? []}
                     isLoading={commentsQuery.isLoading}
                     onAddComment={handleAddComment}

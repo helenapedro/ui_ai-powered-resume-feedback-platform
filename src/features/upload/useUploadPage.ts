@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useAddResumeVersionMutation, useCreateResumeMutation } from '@/features/resumes/queries';
+import { sessionService } from '@/services/session';
 import { targetOpportunityService } from '@/services/target-opportunities';
 
 const ACCEPTED_TYPES = ['application/pdf', 'application/x-pdf'];
@@ -117,6 +118,7 @@ export function useUploadPage() {
         return;
       }
 
+      const isAccountReplaced = sessionService.watchAccount();
       setIsUploading(true);
       setProgress(0);
       clearProgressInterval();
@@ -130,6 +132,7 @@ export function useUploadPage() {
       try {
         if (isAddingVersion && resumeId) {
           const version = await addVersionMutation.mutateAsync(file);
+          if (isAccountReplaced()) return;
           if (targetOpportunityId) {
             await targetOpportunityService.linkTargetedVersion(resumeId, targetOpportunityId, version.id);
           }
@@ -142,6 +145,7 @@ export function useUploadPage() {
           navigate(`/resume/${resumeId}?versionId=${version.id}`);
         } else {
           const resume = await createResumeMutation.mutateAsync({ file, title: title || undefined });
+          if (isAccountReplaced()) return;
           toast({
             title: 'Resume created',
             description: 'Your resume was uploaded successfully.',

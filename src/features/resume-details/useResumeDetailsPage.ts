@@ -104,6 +104,7 @@ export function useResumeDetailsPage() {
           resolvedPreviewUrl = await resumeService.createVersionPreviewObjectUrl(resume.id, activePreviewId, token);
           objectUrl = resolvedPreviewUrl;
         } catch (blobError) {
+          if (cancelled) return;
           console.warn('Authenticated preview blob failed, falling back to preview URL:', blobError);
           resolvedPreviewUrl = await resumeService.resolveVersionPreviewUrl(resume.id, activePreviewId);
         }

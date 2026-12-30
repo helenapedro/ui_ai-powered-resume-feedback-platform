@@ -114,7 +114,7 @@ export const careerProfileService = {
         response,
         `/career-profile/sessions/${sessionId}/audio/synthesize`,
       );
-      throwApiError(response, errorData);
+      throwApiError(response, errorData, token);
     }
     return response.arrayBuffer();
   },

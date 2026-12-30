@@ -1,50 +1,83 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { AuthContext, type AuthContextType } from '@/contexts/auth-context';
+import { isAccountQuery } from '@/features/queries/keys';
+import { clearInterviewDrafts } from '@/lib/interview-draft';
 import { authService } from '@/services/auth';
 import { sessionService } from '@/services/session';
 import type { User } from '@/types';
 
-function getStoredUser(): User | null {
-  const storedUser = authService.getUser();
-  if (!storedUser) {
-    return null;
-  }
-
-  return {
-    id: storedUser.id,
-    email: storedUser.email,
-    isAdmin: storedUser.isAdmin,
-  };
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState<User | null>(() => {
+    sessionService.sync();
+    return authService.getUser();
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [accountEpoch, setAccountEpoch] = useState(0);
+  // The last account whose data this tab still holds. It outlives an expired
+  // session, but not a sign-out.
+  const heldAccountRef = useRef(user?.id ?? null);
+
+  /** Drops everything held for the previous account. */
+  const forget = useCallback(() => {
+    heldAccountRef.current = null;
+    queryClient.removeQueries({ predicate: (query) => isAccountQuery(query.queryKey) });
+    queryClient.getMutationCache().clear();
+    clearInterviewDrafts();
+    setAccountEpoch((epoch) => epoch + 1);
+  }, [queryClient]);
+
+  /** Shows the account whose token this tab now uses, if any. */
+  const showCurrentAccount = useCallback(() => {
+    const nextUser = authService.getUser();
+    if (nextUser) {
+      if (heldAccountRef.current !== null && heldAccountRef.current !== nextUser.id) {
+        forget();
+      }
+      heldAccountRef.current = nextUser.id;
+    }
+    setUser(nextUser);
+  }, [forget]);
 
   useEffect(() => {
-    setUser(getStoredUser());
-    setIsLoading(false);
-  }, []);
+    window.addEventListener(sessionService.expiredEventName, showCurrentAccount);
+    return () => window.removeEventListener(sessionService.expiredEventName, showCurrentAccount);
+  }, [showCurrentAccount]);
 
+  // Follow sign-ins and sign-outs made in other tabs. Focus covers a storage
+  // event missed while this tab was frozen.
   useEffect(() => {
-    const handleSessionExpired = () => {
-      setUser(null);
-      setIsLoading(false);
+    const follow = () => {
+      const { changed, signedOut } = sessionService.sync();
+      if (signedOut) {
+        forget();
+      }
+      if (changed || signedOut) {
+        showCurrentAccount();
+      }
     };
 
-    window.addEventListener(sessionService.expiredEventName, handleSessionExpired);
-    return () => window.removeEventListener(sessionService.expiredEventName, handleSessionExpired);
-  }, []);
+    window.addEventListener('storage', follow);
+    window.addEventListener('focus', follow);
+    return () => {
+      window.removeEventListener('storage', follow);
+      window.removeEventListener('focus', follow);
+    };
+  }, [forget, showCurrentAccount]);
 
-  const runAuthTask = useCallback(async (task: () => Promise<void>) => {
-    setIsLoading(true);
-    try {
-      await task();
-      setUser(getStoredUser());
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const runAuthTask = useCallback(
+    async (task: () => Promise<unknown>) => {
+      setIsLoading(true);
+      try {
+        await task();
+        showCurrentAccount();
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [showCurrentAccount]
+  );
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -67,23 +100,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [runAuthTask]
   );
 
+  const reactivate = useCallback(
+    async (email: string, password: string) => {
+      await runAuthTask(() => authService.reactivate({ email, password }));
+    },
+    [runAuthTask]
+  );
+
   const logout = useCallback(() => {
     authService.logout();
+    forget();
     setUser(null);
     setIsLoading(false);
-  }, []);
+  }, [forget]);
 
   const value = useMemo<AuthContextType>(
     () => ({
       user,
       isAuthenticated: Boolean(user),
       isLoading,
+      accountEpoch,
       login,
       register,
       loginWithGoogle,
+      reactivate,
       logout,
     }),
-    [isLoading, login, loginWithGoogle, logout, register, user]
+    [accountEpoch, isLoading, login, loginWithGoogle, logout, reactivate, register, user]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
