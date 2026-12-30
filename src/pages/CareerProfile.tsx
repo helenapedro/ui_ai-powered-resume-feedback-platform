@@ -74,8 +74,10 @@ export default function CareerProfile() {
         <CareerNav />
         <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold">{t('careerProfile.title')}</h1>
-            {displayName ? <p className="text-lg font-medium">{displayName}</p> : null}
+            {/* The tab above already names the page, so without a name the title is for screen readers only. */}
+            <h1 className={displayName ? 'text-2xl font-bold' : 'sr-only'}>
+              {displayName ?? t('careerProfile.title')}
+            </h1>
             <p className="text-sm text-muted-foreground">{t('careerProfile.description')}</p>
           </div>
           {data?.items.length ? (
