@@ -126,8 +126,8 @@ export function SharedLinksList({ links, isLoading, onRevoke, baseUrl }: SharedL
                   className="flex items-center justify-between p-3 rounded-lg border bg-muted/30"
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <div className="flex flex-wrap items-center gap-2">
                         {link.permission === 'VIEW' ? (
                           <Badge variant="secondary" className="gap-1">
                             <Eye className="h-3 w-3" />
@@ -145,8 +145,8 @@ export function SharedLinksList({ links, isLoading, onRevoke, baseUrl }: SharedL
                         </Badge>
                         {isExpired && <Badge variant="destructive">{copy.expired}</Badge>}
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="h-3 w-3" />
+                      <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                        <Clock className="h-3 w-3 shrink-0" />
                         <span>
                           {copy.created}{' '}
                           {link.createdAt && !isNaN(new Date(link.createdAt).getTime())

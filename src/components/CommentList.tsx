@@ -203,7 +203,7 @@ export function CommentList({
             onChange={(event) => setNewComment(event.target.value)}
             className="min-h-[80px]"
           />
-          <Button onClick={handleSubmit} disabled={!newComment.trim() || isSubmitting} size="sm">
+          <Button onClick={handleSubmit} disabled={!newComment.trim() || isSubmitting} size="sm" className="h-auto min-h-9 max-w-full whitespace-normal">
             <Send className="h-4 w-4 mr-2" />
             {copy.addComment}
           </Button>
@@ -234,9 +234,9 @@ export function CommentList({
                     {comment.authorLabel.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2">
                       <span className="font-medium text-sm">{comment.authorLabel}</span>
                       <span className="text-xs text-muted-foreground">
                         {formatTimeAgo(comment.createdAt, language)}

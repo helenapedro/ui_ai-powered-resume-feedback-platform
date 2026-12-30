@@ -37,11 +37,11 @@ export default function Upload() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UploadIcon className="h-6 w-6 text-primary" />
-              {isTargetedVersionUpload ? 'Upload targeted version' : isAddingVersion ? t('upload.addNewVersion') : t('upload.uploadResume')}
+              {isTargetedVersionUpload ? t('upload.targetedTitle') : isAddingVersion ? t('upload.addNewVersion') : t('upload.uploadResume')}
             </CardTitle>
             <CardDescription>
               {isTargetedVersionUpload
-                ? 'Add a new resume version and link it to the selected target opportunity.'
+                ? t('upload.targetedDescription')
                 : isAddingVersion
                 ? t('upload.addVersionDescription')
                 : t('upload.uploadDescription')}
@@ -121,7 +121,7 @@ export default function Upload() {
                 ) : (
                   <>
                     <UploadIcon className="mr-2 h-4 w-4" />
-                    {isTargetedVersionUpload ? 'Add targeted version' : isAddingVersion ? t('upload.addVersion') : t('upload.uploadResume')}
+                    {isTargetedVersionUpload ? t('upload.addTargetedVersion') : isAddingVersion ? t('upload.addVersion') : t('upload.uploadResume')}
                   </>
                 )}
               </Button>

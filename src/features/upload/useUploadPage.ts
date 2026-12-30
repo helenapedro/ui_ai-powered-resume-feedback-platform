@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useAddResumeVersionMutation, useCreateResumeMutation } from '@/features/resumes/queries';
 import { sessionService } from '@/services/session';
 import { targetOpportunityService } from '@/services/target-opportunities';
@@ -13,6 +14,7 @@ export function useUploadPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const resumeId = searchParams.get('resumeId');
   const targetOpportunityId = searchParams.get('targetOpportunityId');
   const isAddingVersion = !!resumeId;
@@ -52,8 +54,8 @@ export function useUploadPage() {
       if (!hasPdfExtension || (nextFile.type && !hasAcceptedType)) {
         toast({
           variant: 'destructive',
-          title: 'Invalid file type',
-          description: 'Only PDF files are supported.',
+          title: t('upload.invalidTypeTitle'),
+          description: t('upload.invalidTypeDescription'),
         });
         return;
       }
@@ -61,15 +63,15 @@ export function useUploadPage() {
       if (nextFile.size > MAX_FILE_SIZE) {
         toast({
           variant: 'destructive',
-          title: 'File too large',
-          description: 'The maximum file size is 10MB.',
+          title: t('upload.tooLargeTitle'),
+          description: t('upload.tooLargeDescription'),
         });
         return;
       }
 
       setFile(nextFile);
     },
-    [toast]
+    [t, toast]
   );
 
   const handleDrop = useCallback(
@@ -137,18 +139,18 @@ export function useUploadPage() {
             await targetOpportunityService.linkTargetedVersion(resumeId, targetOpportunityId, version.id);
           }
           toast({
-            title: targetOpportunityId ? 'Targeted version added' : 'New version added',
+            title: targetOpportunityId ? t('upload.targetedAddedTitle') : t('upload.versionAddedTitle'),
             description: targetOpportunityId
-              ? 'The new version was linked to the target opportunity.'
-              : 'The new version was added successfully.',
+              ? t('upload.targetedAddedDescription')
+              : t('upload.versionAddedDescription'),
           });
           navigate(`/resume/${resumeId}?versionId=${version.id}`);
         } else {
           const resume = await createResumeMutation.mutateAsync({ file, title: title || undefined });
           if (isAccountReplaced()) return;
           toast({
-            title: 'Resume created',
-            description: 'Your resume was uploaded successfully.',
+            title: t('upload.createdTitle'),
+            description: t('upload.createdDescription'),
           });
           navigate(`/resume/${resume.id}`);
         }
@@ -162,8 +164,8 @@ export function useUploadPage() {
         clearProgressInterval();
         toast({
           variant: 'destructive',
-          title: 'Unable to upload resume',
-          description: error instanceof Error ? error.message : 'Please try again.',
+          title: t('upload.errorTitle'),
+          description: error instanceof Error ? error.message : t('upload.errorDescription'),
         });
       } finally {
         setIsUploading(false);
@@ -178,6 +180,7 @@ export function useUploadPage() {
       targetOpportunityId,
       navigate,
       resumeId,
+      t,
       title,
       toast,
     ]

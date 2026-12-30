@@ -76,21 +76,52 @@ const OPPORTUNITY_TYPES: TargetOpportunityType[] = [
   'OTHER',
 ];
 
-const TYPE_LABELS: Record<TargetOpportunityType, string> = {
-  JOB: 'Job',
-  PUBLIC_EXAM: 'Public exam',
-  SCHOLARSHIP: 'Scholarship',
-  INTERNSHIP: 'Internship',
-  PROMOTION: 'Promotion',
-  CAREER_CHANGE: 'Career change',
-  OTHER: 'Other',
-};
+type TargetFormError = 'description' | 'tooManyRequirements' | 'weakRequirement' | 'longRequirement';
 
-const STATUS_LABELS: Record<TargetedReviewJobStatus, string> = {
-  PENDING: 'Pending',
-  PROCESSING: 'Processing',
-  DONE: 'Done',
-  FAILED: 'Failed',
+const LABELS: Record<
+  'en' | 'pt',
+  {
+    types: Record<TargetOpportunityType, string>;
+    statuses: Record<TargetedReviewJobStatus, string>;
+    errors: Record<TargetFormError, string>;
+  }
+> = {
+  en: {
+    types: {
+      JOB: 'Job',
+      PUBLIC_EXAM: 'Public exam',
+      SCHOLARSHIP: 'Scholarship',
+      INTERNSHIP: 'Internship',
+      PROMOTION: 'Promotion',
+      CAREER_CHANGE: 'Career change',
+      OTHER: 'Other',
+    },
+    statuses: { PENDING: 'Pending', PROCESSING: 'Processing', DONE: 'Done', FAILED: 'Failed' },
+    errors: {
+      description: 'Description needs at least 80 characters with specific, varied opportunity context.',
+      tooManyRequirements: 'Requirements can include at most 30 items.',
+      weakRequirement: 'Each requirement should be specific enough to compare against the resume.',
+      longRequirement: 'Each requirement must be 500 characters or fewer.',
+    },
+  },
+  pt: {
+    types: {
+      JOB: 'Emprego',
+      PUBLIC_EXAM: 'Concurso público',
+      SCHOLARSHIP: 'Bolsa de estudo',
+      INTERNSHIP: 'Estágio',
+      PROMOTION: 'Promoção',
+      CAREER_CHANGE: 'Mudança de carreira',
+      OTHER: 'Outro',
+    },
+    statuses: { PENDING: 'Pendente', PROCESSING: 'Em processamento', DONE: 'Concluído', FAILED: 'Falhou' },
+    errors: {
+      description: 'A descrição precisa de pelo menos 80 caracteres, com detalhes específicos e variados sobre a oportunidade.',
+      tooManyRequirements: 'Pode indicar no máximo 30 requisitos.',
+      weakRequirement: 'Cada requisito deve ser específico o suficiente para ser comparado com o CV.',
+      longRequirement: 'Cada requisito pode ter no máximo 500 caracteres.',
+    },
+  },
 };
 
 type WorkflowStepState = 'complete' | 'active' | 'pending' | 'failed';
@@ -143,26 +174,26 @@ function splitRequirements(requirementsText: string) {
 }
 
 function validateTargetForm(values: TargetFormValues) {
-  const errors: string[] = [];
+  const errors: TargetFormError[] = [];
   const requirements = splitRequirements(values.requirementsText);
 
   if (!validateTargetText(values.description, TARGET_LIMITS.descriptionMin, 12, 8, 10)) {
-    errors.push('Description needs at least 80 characters with specific, varied opportunity context.');
+    errors.push('description');
   }
 
   if (requirements.length > TARGET_LIMITS.requirementsMaxItems) {
-    errors.push('Requirements can include at most 30 items.');
+    errors.push('tooManyRequirements');
   }
 
   const weakRequirement = requirements.find((requirement) =>
     !validateTargetText(requirement, 10, 3, 3, 5)
   );
   if (weakRequirement) {
-    errors.push('Each requirement should be specific enough to compare against the resume.');
+    errors.push('weakRequirement');
   }
 
   if (requirements.some((requirement) => requirement.length > TARGET_LIMITS.requirementMax)) {
-    errors.push('Each requirement must be 500 characters or fewer.');
+    errors.push('longRequirement');
   }
 
   return { errors, requirements, isValid: errors.length === 0 };
@@ -174,7 +205,7 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [editingOpportunity, setEditingOpportunity] = useState<TargetOpportunity | null>(null);
-  const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [formErrors, setFormErrors] = useState<TargetFormError[]>([]);
   const [sourceResumeVersionId, setSourceResumeVersionId] = useState(currentVersionId ?? '');
   const [opportunityType, setOpportunityType] = useState<TargetOpportunityType>('JOB');
   const [organization, setOrganization] = useState('');
@@ -205,15 +236,18 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
         requirements: 'Requisitos',
         notes: 'Notas',
         cancel: 'Cancelar',
-        save: 'Salvar',
+        save: 'Guardar',
         created: 'Oportunidade criada',
         updated: 'Oportunidade atualizada',
         deleted: 'Oportunidade apagada',
         createError: 'Não foi possível criar a oportunidade.',
         updateError: 'Não foi possível atualizar a oportunidade.',
         deleteError: 'Não foi possível apagar a oportunidade.',
-        loading: 'Carregando oportunidades...',
-        invalidTarget: 'Revise os detalhes do alvo antes de continuar.',
+        loading: 'A carregar oportunidades...',
+        invalidTarget: 'Reveja os detalhes do alvo antes de continuar.',
+        minLabel: 'mín.',
+        requirementsUnit: 'requisitos',
+        requirementLength: 'caracteres por requisito',
       }
     : {
         title: 'Targets',
@@ -240,6 +274,9 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
         deleteError: 'Unable to delete target opportunity.',
         loading: 'Loading target opportunities...',
         invalidTarget: 'Review the target details before continuing.',
+        minLabel: 'min',
+        requirementsUnit: 'items',
+        requirementLength: 'chars per item',
       };
 
   const versionOptions = useMemo(
@@ -412,7 +449,7 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
                   <SelectContent>
                     {OPPORTUNITY_TYPES.map((type) => (
                       <SelectItem key={type} value={type}>
-                        {TYPE_LABELS[type]}
+                        {LABELS[language].types[type]}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -454,7 +491,7 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
                 maxLength={TARGET_LIMITS.descriptionMax}
               />
               <p className="text-xs text-muted-foreground">
-                {description.length}/{TARGET_LIMITS.descriptionMax} · min {TARGET_LIMITS.descriptionMin}
+                {description.length}/{TARGET_LIMITS.descriptionMax} · {copy.minLabel} {TARGET_LIMITS.descriptionMin}
               </p>
             </div>
 
@@ -468,7 +505,7 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
                 maxLength={TARGET_LIMITS.requirementsMaxItems * TARGET_LIMITS.requirementMax}
               />
               <p className="text-xs text-muted-foreground">
-                {splitRequirements(requirementsText).length}/{TARGET_LIMITS.requirementsMaxItems} items · {TARGET_LIMITS.requirementMax} chars per item
+                {splitRequirements(requirementsText).length}/{TARGET_LIMITS.requirementsMaxItems} {copy.requirementsUnit} · {TARGET_LIMITS.requirementMax} {copy.requirementLength}
               </p>
             </div>
 
@@ -488,7 +525,7 @@ export function TargetOpportunitiesPanel({ currentVersionId, resumeId, versions 
                 <p className="font-medium">{copy.invalidTarget}</p>
                 <ul className="mt-2 list-disc space-y-1 pl-4">
                   {formErrors.map((error) => (
-                    <li key={error}>{error}</li>
+                    <li key={error}>{LABELS[language].errors[error]}</li>
                   ))}
                 </ul>
               </div>
@@ -668,7 +705,7 @@ function TargetOpportunityItem({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">
-            {opportunity.roleTitle || opportunity.organization || TYPE_LABELS[opportunity.opportunityType]}
+            {opportunity.roleTitle || opportunity.organization || LABELS[language].types[opportunity.opportunityType]}
           </p>
           <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
             {opportunity.description}
@@ -762,9 +799,9 @@ function TargetOpportunityItem({
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">{TYPE_LABELS[opportunity.opportunityType]}</Badge>
+        <Badge variant="secondary">{LABELS[language].types[opportunity.opportunityType]}</Badge>
         {sourceVersion && <Badge variant="outline">v{sourceVersion.versionNumber}</Badge>}
-        {job && <Badge variant={job.status === 'FAILED' ? 'destructive' : 'outline'}>{STATUS_LABELS[job.status]}</Badge>}
+        {job && <Badge variant={job.status === 'FAILED' ? 'destructive' : 'outline'}>{LABELS[language].statuses[job.status]}</Badge>}
         <span className="text-xs text-muted-foreground">
           {formatDate(opportunity.createdAt, language)}
         </span>
@@ -874,6 +911,7 @@ function LinkedTargetedVersion({
   reviewStepState: WorkflowStepState;
   version: ResumeVersion;
 }) {
+  const { language } = useLanguage();
   const { toast } = useToast();
   const jobQuery = useLatestTargetedComparisonJobQuery(resumeId, opportunityId, version.id);
   const comparisonQuery = useLatestTargetedComparisonQuery(
@@ -918,7 +956,7 @@ function LinkedTargetedVersion({
       <TargetWorkflowSteps steps={versionSteps} compact />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Badge variant="outline">v{version.versionNumber}</Badge>
-        {job && <Badge variant={job.status === 'FAILED' ? 'destructive' : 'secondary'}>{STATUS_LABELS[job.status]}</Badge>}
+        {job && <Badge variant={job.status === 'FAILED' ? 'destructive' : 'secondary'}>{LABELS[language].statuses[job.status]}</Badge>}
         <Button
           type="button"
           size="sm"
