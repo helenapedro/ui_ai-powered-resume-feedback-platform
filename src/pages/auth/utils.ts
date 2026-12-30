@@ -1,3 +1,4 @@
+import type { TranslationKey } from '@/contexts/LanguageContext';
 import { MIN_PASSWORD_LENGTH } from './constants';
 
 export function getFormValue(formData: FormData, field: string): string {
@@ -5,13 +6,13 @@ export function getFormValue(formData: FormData, field: string): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-export function getRegisterValidationError(password: string, confirmPassword: string): string | null {
+export function getRegisterValidationError(password: string, confirmPassword: string): TranslationKey | null {
   if (password !== confirmPassword) {
-    return 'Passwords do not match.';
+    return 'auth.passwordMismatch';
   }
 
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.`;
+    return 'auth.passwordTooShort';
   }
 
   return null;

@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { errorText } from '@/lib/server-errors';
 import { useToast } from '@/hooks/use-toast';
 import {
   useAddSharedCommentMutation,
@@ -19,9 +21,26 @@ import {
 import { FileText, AlertCircle, ExternalLink, LogIn } from 'lucide-react';
 import { LegalLinks } from '@/components/LegalLinks';
 
+/** Visitors may have no account, so the page needs its own language switch. */
+function LanguageButton() {
+  const { language, setLanguage, t } = useLanguage();
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => setLanguage(language === 'en' ? 'pt' : 'en')}
+      aria-label={t('language.switchLabel')}
+    >
+      {language === 'en' ? 'PT' : 'EN'}
+    </Button>
+  );
+}
+
 export default function SharedResume() {
   const { token } = useParams<{ token: string }>();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const { isAuthenticated, accountEpoch } = useAuth();
   const sharedResumeQuery = useSharedResumeQuery(token);
   const data = sharedResumeQuery.data ?? null;
@@ -30,28 +49,26 @@ export default function SharedResume() {
   const updateCommentMutation = useUpdateSharedCommentMutation(token);
   const deleteCommentMutation = useDeleteSharedCommentMutation(token);
   const error = sharedResumeQuery.error
-    ? sharedResumeQuery.error instanceof Error
-      ? sharedResumeQuery.error.message
-      : 'Invalid, expired, or revoked link.'
+    ? errorText(sharedResumeQuery.error, t, 'shared.invalid')
     : null;
 
   useEffect(() => {
     if (commentsQuery.error) {
       toast({
         variant: 'destructive',
-        title: 'Unable to load comments',
-        description: commentsQuery.error instanceof Error ? commentsQuery.error.message : 'Please try again.',
+        title: t('shared.commentsErrorTitle'),
+        description: errorText(commentsQuery.error, t, 'shared.tryAgain'),
       });
     }
-  }, [commentsQuery.error, toast]);
+  }, [commentsQuery.error, t, toast]);
 
   const handleAddComment = useCallback(
     async (content: string) => {
       // CommentList reports a failure and keeps the text.
       await addCommentMutation.mutateAsync(content);
-      toast({ title: 'Comment added!' });
+      toast({ title: t('shared.commentAdded') });
     },
-    [addCommentMutation, toast]
+    [addCommentMutation, t, toast]
   );
 
   const handleEditComment = useCallback(
@@ -101,11 +118,14 @@ export default function SharedResume() {
         <Card className="w-full max-w-md text-center">
           <CardContent className="pt-8 pb-8">
             <AlertCircle className="h-16 w-16 text-destructive mx-auto mb-4" />
-            <h1 className="text-xl font-semibold mb-2">Link unavailable</h1>
-            <p className="text-muted-foreground mb-6">{error || 'This share link is not valid.'}</p>
-            <Button asChild>
-              <Link to="/auth">Sign in</Link>
-            </Button>
+            <h1 className="text-xl font-semibold mb-2">{t('shared.unavailable')}</h1>
+            <p className="text-muted-foreground mb-6">{error || t('shared.invalid')}</p>
+            <div className="flex items-center justify-center gap-2">
+              <Button asChild size="sm">
+                <Link to="/auth">{t('shared.signIn')}</Link>
+              </Button>
+              <LanguageButton />
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -115,14 +135,17 @@ export default function SharedResume() {
   return (
     <div className="min-h-screen bg-muted/30">
       <header className="border-b bg-background/95 backdrop-blur">
-        <div className="container flex h-16 items-center justify-between">
+        <div className="container flex min-h-16 flex-wrap items-center justify-between gap-2 py-2">
           <div className="flex items-center gap-2">
             <FileText className="h-6 w-6 text-primary" />
             <span className="text-xl font-bold text-primary">Resume Feedback</span>
           </div>
-          <Badge variant="secondary">
-            {data.permission === 'VIEW' ? 'View only' : 'View + comments'}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary">
+              {data.permission === 'VIEW' ? t('shared.viewOnly') : t('shared.viewAndComment')}
+            </Badge>
+            <LanguageButton />
+          </div>
         </div>
       </header>
 
@@ -134,7 +157,7 @@ export default function SharedResume() {
                 <FileText className="h-8 w-8 text-primary" />
               </div>
               <div className="flex-1">
-                <CardTitle className="text-2xl mb-2">Shared Resume</CardTitle>
+                <CardTitle className="text-2xl mb-2">{t('shared.title')}</CardTitle>
                 <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                   <Badge>ID: {data.resumeId.slice(0, 8)}...</Badge>
                 </div>
@@ -148,14 +171,14 @@ export default function SharedResume() {
               <div className="flex justify-center">
                 <Button variant="outline" onClick={handleDownload}>
                   <ExternalLink className="h-4 w-4 mr-2" />
-                  Open in New Tab
+                  {t('shared.openInNewTab')}
                 </Button>
               </div>
             )}
 
             {data.permission === 'COMMENT' && (
               <div className="border-t pt-6">
-                <h3 className="font-semibold mb-4">Comments</h3>
+                <h3 className="font-semibold mb-4">{t('shared.comments')}</h3>
                 {isAuthenticated ? (
                   <CommentList
                     key={accountEpoch}
@@ -168,12 +191,12 @@ export default function SharedResume() {
                 ) : (
                   <div className="text-center py-6">
                     <p className="text-sm text-muted-foreground mb-4">
-                      Sign in to view and add comments.
+                      {t('shared.signInToComment')}
                     </p>
                     <Button asChild size="sm">
                       <Link to={`/auth?redirect=/share/${token}`}>
                         <LogIn className="h-4 w-4 mr-2" />
-                        Sign in
+                        {t('shared.signIn')}
                       </Link>
                     </Button>
                   </div>

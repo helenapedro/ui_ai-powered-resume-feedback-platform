@@ -31,16 +31,16 @@ export function AccountDangerZone({
   const copy = language === 'pt'
     ? {
         account: 'Conta',
-        description: 'Gerencie o estado da sua conta. Estas acoes afetam o acesso imediatamente.',
+        description: 'Faça a gestão do estado da sua conta. Estas ações afetam o acesso imediatamente.',
         deactivate: 'Desativar conta',
         deactivateTitle: 'Desativar conta?',
-        deactivateDescription: 'A sua conta ficara inativa, mas os seus dados serao mantidos. Pode reativa-la mais tarde com email e password.',
+        deactivateDescription: 'A sua conta ficará inativa, mas os seus dados serão mantidos. Pode reativá-la mais tarde com o seu email e palavra-passe.',
         cancel: 'Cancelar',
-        confirmDeactivate: 'Confirmar desativacao',
+        confirmDeactivate: 'Confirmar desativação',
         delete: 'Eliminar conta',
         deleteTitle: 'Eliminar conta permanentemente?',
-        deleteDescription: 'Esta acao nao pode ser desfeita. A sua conta sera removida permanentemente.',
-        confirmDelete: 'Confirmar eliminacao',
+        deleteDescription: 'Esta ação não pode ser desfeita. A sua conta será removida permanentemente.',
+        confirmDelete: 'Confirmar eliminação',
       }
     : {
         account: 'Account',

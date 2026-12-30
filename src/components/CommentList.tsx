@@ -78,7 +78,7 @@ export function CommentList({
         addError: 'Não foi possível adicionar o comentário.',
         updateError: 'Não foi possível atualizar o comentário.',
         deleteError: 'Não foi possível eliminar o comentário.',
-        guestPlaceholder: 'O seu nome (ex.: Recruiter, Hiring Manager)',
+        guestPlaceholder: 'O seu nome (ex.: Recrutador/a)',
         commentPlaceholder: 'Adicione um comentário de revisão para esta versão',
         addComment: 'Adicionar comentário',
         empty: 'Ainda não há comentários de revisão para esta versão.',

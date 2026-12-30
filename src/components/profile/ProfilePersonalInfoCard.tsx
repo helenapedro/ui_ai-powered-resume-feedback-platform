@@ -28,17 +28,17 @@ export function ProfilePersonalInfoCard({
   const { language } = useLanguage();
   const copy = language === 'pt'
     ? {
-        personalInfo: 'Informacoes pessoais',
+        personalInfo: 'Informações pessoais',
         personalDescription: 'Atualize o seu nome e telefone de contacto.',
         fullName: 'Nome completo',
         fullNamePlaceholder: 'O seu nome completo',
         phone: 'Telefone',
         email: 'Email',
-        emailHelp: 'O seu email esta ligado a conta e nao pode ser alterado.',
+        emailHelp: 'O seu email está ligado à conta e não pode ser alterado.',
         about: 'Sobre si',
-        aboutDescription: 'Escreva uma breve descricao sobre o seu background e objetivos.',
-        bioPlaceholder: 'Exemplo: Full-stack developer com 5 anos de experiencia a procurar oportunidades em startups...',
-        sharedHelp: 'Esta informacao pode ficar visivel em links partilhados.',
+        aboutDescription: 'Escreva uma breve descrição sobre o seu percurso e objetivos.',
+        bioPlaceholder: 'Exemplo: Rececionista com 5 anos de experiência à procura de oportunidades em hotelaria...',
+        sharedHelp: 'Esta informação pode ficar visível em links partilhados.',
       }
     : {
         personalInfo: 'Personal Information',
@@ -50,7 +50,7 @@ export function ProfilePersonalInfoCard({
         emailHelp: 'Your email is tied to your account and cannot be changed.',
         about: 'About You',
         aboutDescription: 'Write a short description about your background and goals.',
-        bioPlaceholder: 'Example: Full-stack developer with 5 years of experience looking for startup opportunities...',
+        bioPlaceholder: 'Example: Receptionist with 5 years of experience looking for opportunities in hospitality...',
         sharedHelp: 'This information may be visible in shared links.',
       };
 

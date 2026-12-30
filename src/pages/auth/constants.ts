@@ -1,3 +1,5 @@
+import type { TranslationKey } from '@/contexts/LanguageContext';
+
 export const DEFAULT_REDIRECT = '/my-resumes';
 export const MIN_PASSWORD_LENGTH = 6;
 export const GOOGLE_GSI_SCRIPT = 'https://accounts.google.com/gsi/client';
@@ -11,8 +13,8 @@ export const GOOGLE_BUTTON_OPTIONS = {
 } as const;
 
 export type AuthTaskMessages = {
-  successTitle: string;
-  successDescription: string;
-  errorTitle: string;
-  fallbackError: string;
+  successTitle: TranslationKey;
+  successDescription: TranslationKey;
+  errorTitle: TranslationKey;
+  fallbackError: TranslationKey;
 };

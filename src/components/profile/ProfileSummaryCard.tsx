@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import type { UserProfile } from '@/services/users';
 import type { User as AuthUser } from '@/types';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Camera, Loader2, Mail, Phone } from 'lucide-react';
 
 interface ProfileSummaryCardProps {
@@ -23,6 +24,8 @@ export function ProfileSummaryCard({
   isUploadingAvatar,
   onAvatarClick,
 }: ProfileSummaryCardProps) {
+  const { t } = useLanguage();
+
   return (
     <Card>
       <CardContent className="p-6">
@@ -47,7 +50,7 @@ export function ProfileSummaryCard({
           </div>
 
           <div className="flex-1 text-center sm:text-left space-y-1">
-            <h2 className="text-xl font-semibold text-foreground">{fullName || 'No name set'}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{fullName || t('profile.noName')}</h2>
             <div className="flex items-center justify-center sm:justify-start gap-2 text-muted-foreground">
               <Mail className="h-4 w-4" />
               <span className="text-sm">{user?.email}</span>

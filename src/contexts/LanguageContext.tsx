@@ -137,6 +137,73 @@ export type TranslationKey =
   | 'details.shareError'
   | 'details.revokeError'
   | 'details.cancel'
+  | 'profile.loadErrorTitle'
+  | 'profile.loadErrorDescription'
+  | 'profile.noChangesTitle'
+  | 'profile.noChangesDescription'
+  | 'profile.updatedTitle'
+  | 'profile.updatedDescription'
+  | 'profile.saveErrorTitle'
+  | 'profile.saveErrorDescription'
+  | 'profile.invalidImageTitle'
+  | 'profile.invalidImageDescription'
+  | 'profile.imageTooLargeTitle'
+  | 'profile.imageTooLargeDescription'
+  | 'profile.photoUpdatedTitle'
+  | 'profile.photoUpdatedDescription'
+  | 'profile.photoErrorTitle'
+  | 'profile.photoErrorDescription'
+  | 'profile.discardedTitle'
+  | 'profile.discardedDescription'
+  | 'profile.refreshedTitle'
+  | 'profile.refreshedDescription'
+  | 'profile.deactivatedTitle'
+  | 'profile.deactivatedDescription'
+  | 'profile.deactivateErrorTitle'
+  | 'profile.deactivateErrorDescription'
+  | 'profile.deletedTitle'
+  | 'profile.deletedDescription'
+  | 'profile.deleteErrorTitle'
+  | 'profile.deleteErrorDescription'
+  | 'profile.noName'
+  | 'auth.welcomeBack'
+  | 'auth.googleSuccessTitle'
+  | 'auth.googleErrorTitle'
+  | 'auth.googleErrorDescription'
+  | 'auth.googleNoToken'
+  | 'auth.loginSuccessTitle'
+  | 'auth.loginErrorTitle'
+  | 'auth.invalidCredentials'
+  | 'auth.emailTaken'
+  | 'auth.accountDisabled'
+  | 'auth.registerInvalidTitle'
+  | 'auth.passwordMismatch'
+  | 'auth.passwordTooShort'
+  | 'auth.registerSuccessTitle'
+  | 'auth.registerSuccessDescription'
+  | 'auth.registerErrorTitle'
+  | 'auth.registerErrorDescription'
+  | 'auth.reactivateSuccessTitle'
+  | 'auth.reactivateSuccessDescription'
+  | 'auth.reactivateErrorTitle'
+  | 'auth.reactivateErrorDescription'
+  | 'auth.profileSettings'
+  | 'shared.unavailable'
+  | 'shared.invalid'
+  | 'shared.notFound'
+  | 'shared.expired'
+  | 'shared.revoked'
+  | 'shared.limitReached'
+  | 'shared.commentsErrorTitle'
+  | 'shared.tryAgain'
+  | 'shared.commentAdded'
+  | 'shared.viewOnly'
+  | 'shared.viewAndComment'
+  | 'shared.title'
+  | 'shared.openInNewTab'
+  | 'shared.comments'
+  | 'shared.signInToComment'
+  | 'shared.signIn'
   | 'upload.targetedTitle'
   | 'upload.targetedDescription'
   | 'upload.addTargetedVersion'
@@ -506,6 +573,73 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.shareError': 'Unable to create share link',
     'details.revokeError': 'Unable to revoke link',
     'details.cancel': 'Cancel',
+    'profile.loadErrorTitle': 'Unable to load profile',
+    'profile.loadErrorDescription': 'We could not load your profile data.',
+    'profile.noChangesTitle': 'No changes',
+    'profile.noChangesDescription': 'No fields were modified.',
+    'profile.updatedTitle': 'Profile updated',
+    'profile.updatedDescription': 'Your information has been saved.',
+    'profile.saveErrorTitle': 'Unable to save profile',
+    'profile.saveErrorDescription': 'We could not update your profile.',
+    'profile.invalidImageTitle': 'Invalid file format',
+    'profile.invalidImageDescription': 'Use PNG, JPG, JPEG, or WEBP.',
+    'profile.imageTooLargeTitle': 'File too large',
+    'profile.imageTooLargeDescription': 'The maximum allowed size is 2MB.',
+    'profile.photoUpdatedTitle': 'Avatar updated',
+    'profile.photoUpdatedDescription': 'Your profile image was uploaded successfully.',
+    'profile.photoErrorTitle': 'Upload failed',
+    'profile.photoErrorDescription': 'We could not upload the image.',
+    'profile.discardedTitle': 'Changes discarded',
+    'profile.discardedDescription': 'Fields were reset to the last saved state.',
+    'profile.refreshedTitle': 'Profile refreshed',
+    'profile.refreshedDescription': 'Data reloaded from the server.',
+    'profile.deactivatedTitle': 'Account deactivated',
+    'profile.deactivatedDescription': 'Your account was deactivated. You can reactivate it later from the login page.',
+    'profile.deactivateErrorTitle': 'Unable to deactivate account',
+    'profile.deactivateErrorDescription': 'We could not deactivate your account.',
+    'profile.deletedTitle': 'Account deleted',
+    'profile.deletedDescription': 'Your account was permanently deleted.',
+    'profile.deleteErrorTitle': 'Unable to delete account',
+    'profile.deleteErrorDescription': 'We could not delete your account.',
+    'profile.noName': 'No name set',
+    'auth.welcomeBack': 'Welcome back.',
+    'auth.googleSuccessTitle': 'Signed in with Google',
+    'auth.googleErrorTitle': 'Google sign-in failed',
+    'auth.googleErrorDescription': 'Unable to authenticate with Google.',
+    'auth.googleNoToken': 'No authentication token was received from Google.',
+    'auth.loginSuccessTitle': 'Signed in',
+    'auth.loginErrorTitle': 'Login failed',
+    'auth.invalidCredentials': 'Invalid credentials.',
+    'auth.emailTaken': 'An account with this email already exists.',
+    'auth.accountDisabled': 'This account is deactivated. You can reactivate it.',
+    'auth.registerInvalidTitle': 'Registration error',
+    'auth.passwordMismatch': 'Passwords do not match.',
+    'auth.passwordTooShort': 'Password must be at least {min} characters long.',
+    'auth.registerSuccessTitle': 'Account created',
+    'auth.registerSuccessDescription': 'You have been signed in automatically.',
+    'auth.registerErrorTitle': 'Registration failed',
+    'auth.registerErrorDescription': 'Unable to create your account.',
+    'auth.reactivateSuccessTitle': 'Account reactivated',
+    'auth.reactivateSuccessDescription': 'Your account has been successfully reactivated.',
+    'auth.reactivateErrorTitle': 'Reactivation failed',
+    'auth.reactivateErrorDescription': 'Unable to reactivate your account.',
+    'auth.profileSettings': 'Profile settings',
+    'shared.unavailable': 'Link unavailable',
+    'shared.invalid': 'This share link is no longer valid.',
+    'shared.notFound': 'This share link was not found.',
+    'shared.expired': 'This share link has expired.',
+    'shared.revoked': 'This share link has been revoked.',
+    'shared.limitReached': 'This share link reached its usage limit.',
+    'shared.commentsErrorTitle': 'Unable to load comments',
+    'shared.tryAgain': 'Please try again.',
+    'shared.commentAdded': 'Comment added!',
+    'shared.viewOnly': 'View only',
+    'shared.viewAndComment': 'View + comments',
+    'shared.title': 'Shared Resume',
+    'shared.openInNewTab': 'Open in New Tab',
+    'shared.comments': 'Comments',
+    'shared.signInToComment': 'Sign in to view and add comments.',
+    'shared.signIn': 'Sign in',
     'upload.targetedTitle': 'Upload targeted version',
     'upload.targetedDescription': 'Add a new resume version and link it to the selected target opportunity.',
     'upload.addTargetedVersion': 'Add targeted version',
@@ -894,6 +1028,73 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.shareError': 'Não foi possível criar o link de partilha',
     'details.revokeError': 'Não foi possível revogar o link',
     'details.cancel': 'Cancelar',
+    'profile.loadErrorTitle': 'Não foi possível carregar o perfil',
+    'profile.loadErrorDescription': 'Não conseguimos carregar os dados do seu perfil.',
+    'profile.noChangesTitle': 'Sem alterações',
+    'profile.noChangesDescription': 'Nenhum campo foi alterado.',
+    'profile.updatedTitle': 'Perfil atualizado',
+    'profile.updatedDescription': 'As suas informações foram guardadas.',
+    'profile.saveErrorTitle': 'Não foi possível guardar o perfil',
+    'profile.saveErrorDescription': 'Não conseguimos atualizar o seu perfil.',
+    'profile.invalidImageTitle': 'Formato de ficheiro inválido',
+    'profile.invalidImageDescription': 'Use PNG, JPG, JPEG ou WEBP.',
+    'profile.imageTooLargeTitle': 'Ficheiro demasiado grande',
+    'profile.imageTooLargeDescription': 'O tamanho máximo é 2 MB.',
+    'profile.photoUpdatedTitle': 'Foto atualizada',
+    'profile.photoUpdatedDescription': 'A sua foto de perfil foi carregada com sucesso.',
+    'profile.photoErrorTitle': 'O carregamento falhou',
+    'profile.photoErrorDescription': 'Não conseguimos carregar a imagem.',
+    'profile.discardedTitle': 'Alterações descartadas',
+    'profile.discardedDescription': 'Os campos voltaram ao último estado guardado.',
+    'profile.refreshedTitle': 'Perfil recarregado',
+    'profile.refreshedDescription': 'Os dados foram recarregados.',
+    'profile.deactivatedTitle': 'Conta desativada',
+    'profile.deactivatedDescription': 'A sua conta foi desativada. Pode reativá-la mais tarde na página de entrada.',
+    'profile.deactivateErrorTitle': 'Não foi possível desativar a conta',
+    'profile.deactivateErrorDescription': 'Não conseguimos desativar a sua conta.',
+    'profile.deletedTitle': 'Conta eliminada',
+    'profile.deletedDescription': 'A sua conta foi eliminada permanentemente.',
+    'profile.deleteErrorTitle': 'Não foi possível eliminar a conta',
+    'profile.deleteErrorDescription': 'Não conseguimos eliminar a sua conta.',
+    'profile.noName': 'Sem nome',
+    'auth.welcomeBack': 'Bem-vindo/a de volta.',
+    'auth.googleSuccessTitle': 'Sessão iniciada com Google',
+    'auth.googleErrorTitle': 'Não foi possível entrar com Google',
+    'auth.googleErrorDescription': 'Não foi possível confirmar a sua conta Google.',
+    'auth.googleNoToken': 'A Google não enviou a confirmação de entrada.',
+    'auth.loginSuccessTitle': 'Sessão iniciada',
+    'auth.loginErrorTitle': 'Não foi possível entrar',
+    'auth.invalidCredentials': 'Email ou palavra-passe incorretos.',
+    'auth.emailTaken': 'Já existe uma conta com este email.',
+    'auth.accountDisabled': 'Esta conta está desativada. Pode reativá-la.',
+    'auth.registerInvalidTitle': 'Erro no registo',
+    'auth.passwordMismatch': 'As palavras-passe não coincidem.',
+    'auth.passwordTooShort': 'A palavra-passe deve ter pelo menos {min} caracteres.',
+    'auth.registerSuccessTitle': 'Conta criada',
+    'auth.registerSuccessDescription': 'A sua sessão foi iniciada automaticamente.',
+    'auth.registerErrorTitle': 'O registo falhou',
+    'auth.registerErrorDescription': 'Não foi possível criar a sua conta.',
+    'auth.reactivateSuccessTitle': 'Conta reativada',
+    'auth.reactivateSuccessDescription': 'A sua conta foi reativada com sucesso.',
+    'auth.reactivateErrorTitle': 'A reativação falhou',
+    'auth.reactivateErrorDescription': 'Não foi possível reativar a sua conta.',
+    'auth.profileSettings': 'Definições do perfil',
+    'shared.unavailable': 'Link indisponível',
+    'shared.invalid': 'Este link de partilha já não é válido.',
+    'shared.notFound': 'Este link de partilha não foi encontrado.',
+    'shared.expired': 'Este link de partilha expirou.',
+    'shared.revoked': 'Este link de partilha foi revogado.',
+    'shared.limitReached': 'Este link de partilha atingiu o limite de usos.',
+    'shared.commentsErrorTitle': 'Não foi possível carregar os comentários',
+    'shared.tryAgain': 'Tente novamente.',
+    'shared.commentAdded': 'Comentário adicionado!',
+    'shared.viewOnly': 'Apenas visualizar',
+    'shared.viewAndComment': 'Visualizar e comentar',
+    'shared.title': 'CV partilhado',
+    'shared.openInNewTab': 'Abrir num novo separador',
+    'shared.comments': 'Comentários',
+    'shared.signInToComment': 'Entre para ver e adicionar comentários.',
+    'shared.signIn': 'Entrar',
     'upload.targetedTitle': 'Carregar versão direcionada',
     'upload.targetedDescription': 'Adicione uma nova versão do CV e associe-a à oportunidade escolhida.',
     'upload.addTargetedVersion': 'Adicionar versão direcionada',

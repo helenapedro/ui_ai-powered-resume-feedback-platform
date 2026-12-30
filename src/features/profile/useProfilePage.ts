@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/useAuth';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
+import { errorText } from '@/lib/server-errors';
 import { sessionService } from '@/services/session';
 import { userService, type UpdateProfileRequest, type UserProfile } from '@/services/users';
 import { optimizeAvatarFile } from '@/features/profile/avatar-utils';
@@ -13,6 +15,10 @@ export function useProfilePage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
+  // Loading must not depend on the language: a reload discards unsaved edits.
+  const tRef = useRef(t);
+  tRef.current = t;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,8 +43,8 @@ export function useProfilePage() {
       applyProfileToForm(data);
     } catch {
       toast({
-        title: 'Unable to load profile',
-        description: 'We could not load your profile data.',
+        title: tRef.current('profile.loadErrorTitle'),
+        description: tRef.current('profile.loadErrorDescription'),
         variant: 'destructive',
       });
     } finally {
@@ -88,18 +94,18 @@ export function useProfilePage() {
       if (bio !== (profile?.bio || '')) payload.bio = bio;
 
       if (Object.keys(payload).length === 0) {
-        toast({ title: 'No changes', description: 'No fields were modified.' });
+        toast({ title: t('profile.noChangesTitle'), description: t('profile.noChangesDescription') });
         return;
       }
 
       const updated = await userService.updateMe(payload);
       setProfile(updated);
       applyProfileToForm(updated);
-      toast({ title: 'Profile updated', description: 'Your information has been saved.' });
+      toast({ title: t('profile.updatedTitle'), description: t('profile.updatedDescription') });
     } catch (error) {
       toast({
-        title: 'Unable to save profile',
-        description: error instanceof Error ? error.message : 'We could not update your profile.',
+        title: t('profile.saveErrorTitle'),
+        description: errorText(error, t, 'profile.saveErrorDescription'),
         variant: 'destructive',
       });
     } finally {
@@ -113,8 +119,8 @@ export function useProfilePage() {
 
     if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
       toast({
-        title: 'Invalid file format',
-        description: 'Use PNG, JPG, JPEG, or WEBP.',
+        title: t('profile.invalidImageTitle'),
+        description: t('profile.invalidImageDescription'),
         variant: 'destructive',
       });
       event.target.value = '';
@@ -135,8 +141,8 @@ export function useProfilePage() {
 
       if (fileToUpload.size > MAX_AVATAR_SIZE_BYTES) {
         toast({
-          title: 'File too large',
-          description: 'The maximum allowed size is 2MB.',
+          title: t('profile.imageTooLargeTitle'),
+          description: t('profile.imageTooLargeDescription'),
           variant: 'destructive',
         });
         return;
@@ -146,13 +152,13 @@ export function useProfilePage() {
       setProfile(updated);
       applyProfileToForm(updated);
       toast({
-        title: 'Avatar updated',
-        description: 'Your profile image was uploaded successfully.',
+        title: t('profile.photoUpdatedTitle'),
+        description: t('profile.photoUpdatedDescription'),
       });
     } catch (error) {
       toast({
-        title: 'Upload failed',
-        description: error instanceof Error ? error.message : 'We could not upload the image.',
+        title: t('profile.photoErrorTitle'),
+        description: errorText(error, t, 'profile.photoErrorDescription'),
         variant: 'destructive',
       });
     } finally {
@@ -164,13 +170,13 @@ export function useProfilePage() {
   const handleCancelChanges = () => {
     if (!profile) return;
     applyProfileToForm(profile);
-    toast({ title: 'Changes discarded', description: 'Fields were reset to the last saved state.' });
+    toast({ title: t('profile.discardedTitle'), description: t('profile.discardedDescription') });
   };
 
   const handleRefreshProfile = async () => {
     setIsLoading(true);
     await loadProfile();
-    toast({ title: 'Profile refreshed', description: 'Data reloaded from the server.' });
+    toast({ title: t('profile.refreshedTitle'), description: t('profile.refreshedDescription') });
   };
 
   const handleDeactivateAccount = async () => {
@@ -181,14 +187,14 @@ export function useProfilePage() {
       if (isAccountReplaced()) return;
       logout();
       toast({
-        title: 'Account deactivated',
-        description: 'Your account was deactivated. You can reactivate it later from the login page.',
+        title: t('profile.deactivatedTitle'),
+        description: t('profile.deactivatedDescription'),
       });
       navigate('/auth');
     } catch (error) {
       toast({
-        title: 'Unable to deactivate account',
-        description: error instanceof Error ? error.message : 'We could not deactivate your account.',
+        title: t('profile.deactivateErrorTitle'),
+        description: errorText(error, t, 'profile.deactivateErrorDescription'),
         variant: 'destructive',
       });
     } finally {
@@ -204,14 +210,14 @@ export function useProfilePage() {
       if (isAccountReplaced()) return;
       logout();
       toast({
-        title: 'Account deleted',
-        description: 'Your account was permanently deleted.',
+        title: t('profile.deletedTitle'),
+        description: t('profile.deletedDescription'),
       });
       navigate('/auth');
     } catch (error) {
       toast({
-        title: 'Unable to delete account',
-        description: error instanceof Error ? error.message : 'We could not delete your account.',
+        title: t('profile.deleteErrorTitle'),
+        description: errorText(error, t, 'profile.deleteErrorDescription'),
         variant: 'destructive',
       });
     } finally {

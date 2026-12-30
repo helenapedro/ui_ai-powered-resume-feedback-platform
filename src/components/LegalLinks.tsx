@@ -9,8 +9,8 @@ export function LegalLinks({ className = '' }: LegalLinksProps) {
   const { language } = useLanguage();
   const copy = language === 'pt'
     ? {
-        privacy: 'Politica de Privacidade',
-        terms: 'Termos de Servico',
+        privacy: 'Política de Privacidade',
+        terms: 'Termos de Serviço',
       }
     : {
         privacy: 'Privacy Policy',

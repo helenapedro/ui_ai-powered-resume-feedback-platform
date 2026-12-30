@@ -25,7 +25,7 @@ export class ApiError extends Error {
 }
 
 export class ShareLinkGoneError extends ApiError {
-  constructor(message: string = 'Este link de partilha expirou ou foi revogado.') {
+  constructor(message: string = 'Share link is no longer valid') {
     super('SHARE_LINK_GONE', message, 410);
     this.name = 'ShareLinkGoneError';
   }
@@ -33,7 +33,7 @@ export class ShareLinkGoneError extends ApiError {
 
 export class RateLimitError extends ApiError {
   constructor(
-    message: string = 'Demasiados pedidos. Tente novamente mais tarde.',
+    message: string = 'Too many requests. Please try again later.',
     public retryAfter: string | null = null
   ) {
     super('RATE_LIMITED', message, 429);
