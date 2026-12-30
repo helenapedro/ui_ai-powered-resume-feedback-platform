@@ -51,6 +51,7 @@ const headingClass =
 
 interface CareerResumePreviewProps {
   name: string | null;
+  summary: string | null;
   items: CareerProfileItemResponse[];
   /** Facts of the job being discussed, by field key. Not confirmed yet. */
   pendingFacts: Record<string, string> | null;
@@ -60,7 +61,7 @@ interface CareerResumePreviewProps {
  * The confirmed profile laid out as a resume, plus the job being discussed,
  * dashed until it is confirmed. What is missing stays missing.
  */
-export function CareerResumePreview({ name, items, pendingFacts }: CareerResumePreviewProps) {
+export function CareerResumePreview({ name, summary, items, pendingFacts }: CareerResumePreviewProps) {
   const { t } = useLanguage();
   const experiences = groupCareerProfileItems(items);
   const entries = careerSectionEntries(items);
@@ -74,7 +75,7 @@ export function CareerResumePreview({ name, items, pendingFacts }: CareerResumeP
           responsibilities: pendingFacts.responsibilities,
         }
       : null;
-  const isEmpty = !pending && experiences.length === 0 && entries.length === 0;
+  const isEmpty = !summary && !pending && experiences.length === 0 && entries.length === 0;
 
   return (
     <Card
@@ -91,6 +92,13 @@ export function CareerResumePreview({ name, items, pendingFacts }: CareerResumeP
         <p className="mt-6 text-sm italic text-muted-foreground">
           {t('careerInterview.previewEmpty')}
         </p>
+      ) : null}
+
+      {summary ? (
+        <>
+          <h3 className={headingClass}>{t('careerProfile.summary')}</h3>
+          <p className="mt-2 whitespace-pre-line break-words text-sm">{summary}</p>
+        </>
       ) : null}
 
       {pending || experiences.length > 0 ? (

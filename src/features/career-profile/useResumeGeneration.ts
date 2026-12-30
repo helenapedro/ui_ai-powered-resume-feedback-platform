@@ -11,7 +11,7 @@ import {
   type StoredGeneration,
 } from '@/lib/resume-generation';
 import { ApiError } from '@/services/api-errors';
-import type { CareerProfileItemResponse } from '@/types';
+import type { CareerProfileResponse } from '@/types';
 
 function describe(failure: unknown): TranslationKey {
   if (failure instanceof ApiError && failure.status === 403) return 'careerResumes.errorReadOnly';
@@ -23,7 +23,7 @@ function describe(failure: unknown): TranslationKey {
  * Creates the PDF of the confirmed profile. The server does it in the
  * background, one at a time per account, and saves it as a normal resume.
  */
-export function useResumeGeneration(items: CareerProfileItemResponse[]) {
+export function useResumeGeneration({ items, updatedAt }: CareerProfileResponse) {
   const userId = useAuth().user?.id;
   const { language } = useLanguage();
   const [stored, setStored] = useState(() => getStoredGeneration(userId));
@@ -54,6 +54,7 @@ export function useResumeGeneration(items: CareerProfileItemResponse[]) {
     done !== null &&
     stored !== null &&
     (items.length !== stored.itemCount ||
+      (updatedAt ? Date.parse(updatedAt) > createdAt : false) ||
       items.some((item) => Date.parse(item.updatedAt ?? item.createdAt) > createdAt));
 
   const create = () => {

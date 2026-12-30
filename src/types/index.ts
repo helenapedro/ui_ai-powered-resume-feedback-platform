@@ -417,6 +417,10 @@ export interface CareerSectionEntryResponse {
 export interface CareerProfileResponse {
   profileId: string;
   status: CareerProfileStatus;
+  /** Written by the person, line breaks included. Null when there is none. */
+  summary: string | null;
+  /** When the summary last changed; the items carry their own dates. */
+  updatedAt: string | null;
   items: CareerProfileItemResponse[];
 }
 

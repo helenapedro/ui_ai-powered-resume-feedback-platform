@@ -59,6 +59,16 @@ const SECTION_CATEGORIES: Record<string, string> = {
 
 export function installFakeApi() {
   const profileItems: Record<string, FakeProfileItem[]> = { alpha: [], beta: [] };
+  const summaries: Record<string, { summary: string | null; updatedAt: string | null }> = {
+    alpha: { summary: null, updatedAt: null },
+    beta: { summary: null, updatedAt: null },
+  };
+  const profileOf = (name: string) => ({
+    profileId: `${name}-profile`,
+    status: 'ACTIVE',
+    ...summaries[name],
+    items: profileItems[name],
+  });
   const addProfileItem = (
     name: string,
     category: string,
@@ -370,7 +380,13 @@ export function installFakeApi() {
       case `POST /resumes/${name}-resume/versions`:
         return json(200, { id: 'v2', versionNumber: 2 });
       case 'GET /career-profile':
-        return json(200, { profileId: `${name}-profile`, status: 'ACTIVE', items: profileItems[name] });
+        return json(200, profileOf(name));
+      case 'PUT /career-profile/summary':
+        summaries[name] = {
+          summary: (body.summary as string | null)?.trim() || null,
+          updatedAt: new Date().toISOString(),
+        };
+        return json(200, profileOf(name));
       case 'GET /share/link/comments':
         return json(200, []);
     }

@@ -57,6 +57,11 @@ export const careerProfileService = {
     return apiClient.get<CareerProfileResponse>('/career-profile');
   },
 
+  /** Null clears the summary. */
+  async updateSummary(summary: string | null): Promise<CareerProfileResponse> {
+    return apiClient.put<CareerProfileResponse>('/career-profile/summary', { summary });
+  },
+
   /** Returns the running job when there is one, instead of a second one. */
   async generateResume(language: 'en' | 'pt'): Promise<CareerResumeGenerationResponse> {
     return apiClient.post<CareerResumeGenerationResponse>('/career-profile/resume', { language });

@@ -281,6 +281,7 @@ export function GuidedInterview() {
             >
               <CareerResumePreview
                 name={currentUser?.fullName?.trim() || null}
+                summary={interview.profile?.summary ?? null}
                 items={interview.profile?.items ?? []}
                 pendingFacts={pendingFacts}
               />
