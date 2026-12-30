@@ -71,6 +71,14 @@ export function groupCareerProfileItems(items: CareerProfileItemResponse[]): Car
   return groups;
 }
 
+/** One task per line. Some sources start each line with a bullet, others do not. */
+export function responsibilityLines(value = ''): string[] {
+  return value
+    .split('\n')
+    .map((line) => line.replace(/^\s*[-•]\s*/, '').trim())
+    .filter(Boolean);
+}
+
 /** The education, training, language, and skill entries, in creation order. */
 export function careerSectionEntries(items: CareerProfileItemResponse[]): CareerSectionEntry[] {
   return items.flatMap((item) => {

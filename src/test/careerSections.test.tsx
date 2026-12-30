@@ -32,6 +32,18 @@ it('shows section entries as sections, not as untitled jobs', async () => {
   expect(screen.queryByText('Untitled experience')).toBeNull();
 });
 
+it('lists the tasks of a job the same way with and without typed bullets', async () => {
+  for (const [id, tasks] of [['p-interview', '- Sold bread\n- Ran the till'], ['p-quick', 'Cut hair\nTook bookings']]) {
+    api.addProfileItem('alpha', 'WORK_EXPERIENCE', 'employer', `Acme ${id}`, id);
+    api.addProfileItem('alpha', 'WORK_EXPERIENCE', 'responsibilities', tasks, id);
+  }
+  openApp('/career-profile');
+  await screen.findByText('Acme p-quick');
+  for (const task of ['Sold bread', 'Ran the till', 'Cut hair', 'Took bookings']) {
+    expect(screen.getByText(task).tagName).toBe('LI');
+  }
+});
+
 it('adds an entry, also when there is no work experience', async () => {
   openApp('/career-profile');
   await enterText(await field('New entry: Languages'), '  Portuguese, native ');
