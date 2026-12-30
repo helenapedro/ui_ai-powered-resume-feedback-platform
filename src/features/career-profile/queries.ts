@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { careerProfileService } from '@/services/career-profile';
 import { userService } from '@/services/users';
@@ -32,6 +33,20 @@ export function useCareerSessionQuery(sessionId: string | null) {
     queryFn: () => careerProfileService.getSession(sessionId ?? ''),
     enabled: sessionId !== null,
   });
+}
+
+/** Reads the session now and once: a caller waiting for it needs an answer. */
+export function useRefreshCareerSession(sessionId: string) {
+  const queryClient = useQueryClient();
+  return useCallback(
+    () =>
+      queryClient.fetchQuery({
+        queryKey: queryKeys.careerProfile.session(sessionId),
+        queryFn: () => careerProfileService.getSession(sessionId),
+        staleTime: 0,
+      }),
+    [queryClient, sessionId],
+  );
 }
 
 export function useCreateCareerSessionMutation() {
@@ -105,11 +120,11 @@ export function useTranscribeCareerAudioMutation(sessionId: string) {
   });
 }
 
+/** The caller reads the session again, also after a failure. */
 export function useSubmitCareerTurnMutation(sessionId: string) {
-  return useInvalidatingMutation({
+  return useMutation({
     mutationFn: (request: CareerSubmitTurnRequest) =>
       careerProfileService.submitTurn(sessionId, request),
-    getQueryKeys: () => [queryKeys.careerProfile.session(sessionId)],
   });
 }
 

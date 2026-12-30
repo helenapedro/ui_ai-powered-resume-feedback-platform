@@ -6,11 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
-import {
-  CAREER_FACT_FIELDS,
-  type CareerConfirmationDecision,
-} from '@/features/career-profile/useCareerInterview';
-import type { CareerFactField, CareerProposalResponse } from '@/types';
+import { CAREER_FACT_FIELDS } from '@/features/career-profile/useCareerInterview';
+import type { CareerConfirmationDecision, CareerFactField, CareerProposalResponse } from '@/types';
 
 const FIELD_LABEL_KEYS: Record<CareerFactField, TranslationKey> = {
   employer: 'careerInterview.fieldEmployer',

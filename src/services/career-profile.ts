@@ -118,7 +118,7 @@ export const careerProfileService = {
     const token = sessionService.getToken();
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      Accept: 'audio/mpeg',
+      Accept: 'audio/wav, audio/mpeg',
     };
     if (token) {
       headers.Authorization = `Bearer ${token}`;

@@ -197,8 +197,23 @@ export type TranslationKey =
   | 'careerProfile.deleteEntryDescription'
   | 'careerProfile.deleteEntryErrorTitle'
   | 'careerInterview.title'
+  | 'careerInterview.opening'
+  | 'careerInterview.openingNext'
+  | 'careerInterview.startNew'
+  | 'careerInterview.agentTyping'
+  | 'careerInterview.listen'
+  | 'careerInterview.stopListening'
+  | 'careerInterview.listenError'
+  | 'careerInterview.progressFacts'
+  | 'careerInterview.tabChat'
+  | 'careerInterview.tabPreview'
+  | 'careerInterview.previewTitle'
+  | 'careerInterview.previewUpdated'
+  | 'careerInterview.previewEmpty'
+  | 'careerInterview.previewPending'
+  | 'careerInterview.previewNote'
+  | 'careerInterview.previewEdit'
   | 'careerInterview.description'
-  | 'careerInterview.emptyThread'
   | 'careerInterview.sendPlaceholder'
   | 'careerInterview.send'
   | 'careerInterview.sending'
@@ -232,10 +247,6 @@ export type TranslationKey =
   | 'careerInterview.fieldStartDate'
   | 'careerInterview.fieldEndDate'
   | 'careerInterview.fieldResponsibilities'
-  | 'careerInterview.learnedTitle'
-  | 'careerInterview.learnedEmpty'
-  | 'careerInterview.confirmedTitle'
-  | 'careerInterview.confirmedEmpty'
   | 'careerInterview.progressConfirmed'
   | 'careerInterview.statusNotStarted'
   | 'careerInterview.statusInProgress'
@@ -246,8 +257,6 @@ export type TranslationKey =
   | 'careerInterview.cancelledNotice'
   | 'careerInterview.viewProfile'
   | 'careerInterview.backToProfile'
-  | 'careerInterview.viewProfilePanel'
-  | 'careerInterview.profilePanelTitle'
   | 'careerInterview.agentLabel'
   | 'careerInterview.youLabel'
   | 'careerInterview.voiceMic'
@@ -462,10 +471,24 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteEntryDescription': '"{entry}" will be removed from your profile. This cannot be undone.',
     'careerProfile.deleteEntryErrorTitle': 'Unable to delete entry',
     'careerInterview.title': 'Career Interview',
+    'careerInterview.opening': 'Which company or organization was your most recent role with?',
+    'careerInterview.openingNext': 'Let us add another role. Which company or organization was it with?',
+    'careerInterview.startNew': 'Start a new interview',
+    'careerInterview.agentTyping': 'The career agent is writing...',
+    'careerInterview.listen': 'Listen',
+    'careerInterview.stopListening': 'Stop',
+    'careerInterview.listenError': 'Unable to play this message',
+    'careerInterview.progressFacts': '{count} of 5 facts collected',
+    'careerInterview.tabChat': 'Chat',
+    'careerInterview.tabPreview': 'Preview',
+    'careerInterview.previewTitle': 'Resume preview',
+    'careerInterview.previewUpdated': 'Updated',
+    'careerInterview.previewEmpty': 'Your resume will take shape here as you answer.',
+    'careerInterview.previewPending': 'Not confirmed yet',
+    'careerInterview.previewNote': 'The dashed block joins your profile only when you confirm it.',
+    'careerInterview.previewEdit': 'Edit your profile',
     'careerInterview.description':
       'Answer a few questions about your work history. Confirm each proposal before it joins your profile.',
-    'careerInterview.emptyThread':
-      'Start by telling the agent about your most recent job.',
     'careerInterview.sendPlaceholder': 'Describe your work experience...',
     'careerInterview.send': 'Send',
     'careerInterview.sending': 'Sending...',
@@ -503,10 +526,6 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.fieldStartDate': 'Start date',
     'careerInterview.fieldEndDate': 'End date',
     'careerInterview.fieldResponsibilities': 'Responsibilities',
-    'careerInterview.learnedTitle': 'What we learned so far',
-    'careerInterview.learnedEmpty': 'Nothing learned yet. Answer the first question to begin.',
-    'careerInterview.confirmedTitle': 'Confirmed experience',
-    'careerInterview.confirmedEmpty': 'No confirmed experience yet.',
     'careerInterview.progressConfirmed': '{count} confirmed',
     'careerInterview.statusNotStarted': 'Not started',
     'careerInterview.statusInProgress': 'In progress',
@@ -517,8 +536,6 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.cancelledNotice': 'This interview was cancelled.',
     'careerInterview.viewProfile': 'View profile',
     'careerInterview.backToProfile': 'Back to career profile',
-    'careerInterview.viewProfilePanel': 'View profile so far',
-    'careerInterview.profilePanelTitle': 'Your profile so far',
     'careerInterview.agentLabel': 'Career Agent',
     'careerInterview.youLabel': 'You',
     'careerInterview.voiceMic': 'Use voice',
@@ -736,10 +753,24 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerProfile.deleteEntryDescription': '"{entry}" sera removida do teu perfil. Esta acao nao pode ser desfeita.',
     'careerProfile.deleteEntryErrorTitle': 'Nao foi possivel eliminar a entrada',
     'careerInterview.title': 'Entrevista de Carreira',
+    'careerInterview.opening': 'Em que empresa ou organizacao trabalhaste mais recentemente?',
+    'careerInterview.openingNext': 'Vamos adicionar outro cargo. Em que empresa ou organizacao foi?',
+    'careerInterview.startNew': 'Comecar uma nova entrevista',
+    'careerInterview.agentTyping': 'O agente de carreira esta a escrever...',
+    'careerInterview.listen': 'Ouvir',
+    'careerInterview.stopListening': 'Parar',
+    'careerInterview.listenError': 'Nao foi possivel reproduzir esta mensagem',
+    'careerInterview.progressFacts': '{count} de 5 dados recolhidos',
+    'careerInterview.tabChat': 'Conversa',
+    'careerInterview.tabPreview': 'Pre-visualizacao',
+    'careerInterview.previewTitle': 'Pre-visualizacao do CV',
+    'careerInterview.previewUpdated': 'Atualizada',
+    'careerInterview.previewEmpty': 'O teu CV vai ganhar forma aqui a medida que respondes.',
+    'careerInterview.previewPending': 'Por confirmar',
+    'careerInterview.previewNote': 'O bloco a tracejado so entra no teu perfil quando o confirmares.',
+    'careerInterview.previewEdit': 'Editar o teu perfil',
     'careerInterview.description':
       'Responde a algumas perguntas sobre o teu historico profissional. Confirma cada proposta antes de entrar no teu perfil.',
-    'careerInterview.emptyThread':
-      'Comeca por contar ao agente sobre o teu emprego mais recente.',
     'careerInterview.sendPlaceholder': 'Descreve a tua experiencia profissional...',
     'careerInterview.send': 'Enviar',
     'careerInterview.sending': 'A enviar...',
@@ -778,11 +809,6 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.fieldStartDate': 'Data de inicio',
     'careerInterview.fieldEndDate': 'Data de fim',
     'careerInterview.fieldResponsibilities': 'Responsabilidades',
-    'careerInterview.learnedTitle': 'O que aprendemos ate agora',
-    'careerInterview.learnedEmpty':
-      'Ainda nao aprendemos nada. Responde a primeira pergunta para comecar.',
-    'careerInterview.confirmedTitle': 'Experiencia confirmada',
-    'careerInterview.confirmedEmpty': 'Ainda nao ha experiencia confirmada.',
     'careerInterview.progressConfirmed': '{count} confirmadas',
     'careerInterview.statusNotStarted': 'Nao iniciada',
     'careerInterview.statusInProgress': 'Em curso',
@@ -793,8 +819,6 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.cancelledNotice': 'Esta entrevista foi cancelada.',
     'careerInterview.viewProfile': 'Ver perfil',
     'careerInterview.backToProfile': 'Voltar ao perfil de carreira',
-    'careerInterview.viewProfilePanel': 'Ver o perfil ate agora',
-    'careerInterview.profilePanelTitle': 'O seu perfil ate agora',
     'careerInterview.agentLabel': 'Agente de Carreira',
     'careerInterview.youLabel': 'Tu',
     'careerInterview.voiceMic': 'Usar voz',

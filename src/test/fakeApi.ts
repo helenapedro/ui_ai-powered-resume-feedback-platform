@@ -39,6 +39,16 @@ interface FakeProfileItem {
   updatedAt: string | null;
 }
 
+interface FakeSession {
+  sessionId: string;
+  profileId: string;
+  status: string;
+  sessionVersion: number;
+  messages: Record<string, unknown>[];
+  pendingProposal: Record<string, unknown> | null;
+  facts: Record<string, string>;
+}
+
 const SECTION_CATEGORIES: Record<string, string> = {
   education: 'EDUCATION',
   training: 'TRAINING',
@@ -70,6 +80,100 @@ export function installFakeApi() {
   });
 
   const calls: FakeCall[] = [];
+  const sessions: Record<string, FakeSession[]> = { alpha: [], beta: [] };
+  const addSession = (name: string) => {
+    const count = sessions[name].length;
+    const session: FakeSession = {
+      sessionId: `${name}-session${count ? `-${count + 1}` : ''}`,
+      profileId: `${name}-profile`,
+      status: count ? 'NOT_STARTED' : 'IN_PROGRESS',
+      sessionVersion: count ? 0 : 1,
+      messages: [],
+      pendingProposal: null,
+      facts: {},
+    };
+    sessions[name].push(session);
+    return session;
+  };
+  const say = (session: FakeSession, role: string, content: string, idempotencyKey?: string) =>
+    session.messages.push({
+      messageId: `${session.sessionId}-${session.messages.length}`,
+      sequence: session.messages.length,
+      role,
+      responseType: 'MESSAGE',
+      content,
+      correlationId: null,
+      createdAt: AT,
+      idempotencyKey,
+    });
+  const isOver = (session: FakeSession) => ['COMPLETED', 'CANCELLED'].includes(session.status);
+  const summary = ({ messages, pendingProposal, facts, ...rest }: FakeSession) => ({
+    ...rest,
+    createdAt: AT,
+    updatedAt: AT,
+    expiresAt: AT,
+  });
+  /** What happens to the next answers; without one they are replied to. */
+  const turnOutcomes: ('agentDown' | 'lostResponse' | 'proposal')[] = [];
+
+  const answerSession = (
+    name: string,
+    session: FakeSession,
+    action: string,
+    body: Record<string, unknown>,
+  ): Response => {
+    if (action === '') {
+      const { messages, pendingProposal, facts } = session;
+      return json(200, { ...summary(session), messages, pendingProposal, facts, language: null });
+    }
+    if (action === '/audio/synthesize') return new Response('RIFF fake speech');
+    if (action === '/messages') {
+      if (session.messages.some((one) => one.idempotencyKey === body.idempotencyKey)) {
+        return json(200, summary(session));
+      }
+      if (body.expectedSessionVersion !== session.sessionVersion) return failure(409, 'CONFLICT');
+      const outcome = turnOutcomes.shift();
+      if (outcome === 'agentDown') return failure(503, 'AGENT_UNAVAILABLE');
+      say(session, 'USER', String(body.message), String(body.idempotencyKey));
+      say(session, 'AGENT', `reply for ${name}`);
+      session.sessionVersion += 1;
+      session.status = 'IN_PROGRESS';
+      session.facts = { employer: 'Contoso' };
+      if (outcome === 'proposal') {
+        session.facts = {
+          employer: 'Contoso',
+          job_title: 'Engineer',
+          start_date: 'March 2022',
+          end_date: 'Present',
+          responsibilities: '- Built things',
+        };
+        session.status = 'AWAITING_CONFIRMATION';
+        session.pendingProposal = {
+          proposalId: `${session.sessionId}-proposal`,
+          category: 'WORK_EXPERIENCE',
+          facts: session.facts,
+          confirmationStatus: 'PENDING',
+        };
+      }
+      if (outcome === 'lostResponse') throw new TypeError('Failed to fetch');
+      return json(200, summary(session));
+    }
+    if (body.expectedSessionVersion !== session.sessionVersion) return failure(409, 'CONFLICT');
+    session.sessionVersion += 1;
+    session.pendingProposal = null;
+    if (action === '/cancel') {
+      session.status = 'CANCELLED';
+    } else {
+      session.status = 'COMPLETED';
+      Object.entries(session.facts).forEach(([key, value]) =>
+        addProfileItem(name, 'WORK_EXPERIENCE', key, value, `${session.sessionId}-proposal`),
+      );
+    }
+    return json(200, summary(session));
+  };
+
+  ACCOUNTS.forEach((name) => say(addSession(name), 'AGENT', `question for ${name}`));
+
   const refused = new Set<string>();
   const forbidden = new Set<string>();
   /** Holds back the answer to a route until the returned function runs. */
@@ -109,6 +213,14 @@ export function installFakeApi() {
       return json(403, { status: 403, code: 'FORBIDDEN', message: `Refused: ${route}`, traceId: '' });
     }
 
+    if (route === 'POST /career-profile/sessions') {
+      const open = sessions[name].find((one) => !isOver(one));
+      return json(200, summary(open ?? addSession(name)));
+    }
+    const sessionRoute = route.match(/^(GET|POST) \/career-profile\/sessions\/([^/]+)(.*)$/);
+    const session = sessionRoute && sessions[name].find((one) => one.sessionId === sessionRoute[2]);
+    if (session) return answerSession(name, session, sessionRoute[3], body);
+
     if (route === 'POST /career-profile/sections') {
       const category = SECTION_CATEGORIES[String(body.section)];
       const entry = String(body.entry).trim();
@@ -132,15 +244,6 @@ export function installFakeApi() {
       return json(200, sectionResponse(item));
     }
 
-    const session = {
-      sessionId: `${name}-session`,
-      profileId: `${name}-profile`,
-      status: 'IN_PROGRESS',
-      sessionVersion: 1,
-      createdAt: AT,
-      updatedAt: AT,
-      expiresAt: AT,
-    };
     // Anything that names the other account's data is refused.
     const other = ACCOUNTS.find((a) => a !== name);
     if (route.includes(`/${other}-`)) return failure(403, 'FORBIDDEN');
@@ -163,26 +266,6 @@ export function installFakeApi() {
         return json(200, { id: 'v2', versionNumber: 2 });
       case 'GET /career-profile':
         return json(200, { profileId: `${name}-profile`, status: 'ACTIVE', items: profileItems[name] });
-      case 'POST /career-profile/sessions':
-        return json(200, session);
-      case `GET /career-profile/sessions/${name}-session`:
-        return json(200, {
-          ...session,
-          messages: [
-            {
-              messageId: '1',
-              sequence: 0,
-              role: 'AGENT',
-              responseType: 'MESSAGE',
-              content: `question for ${name}`,
-              correlationId: null,
-              createdAt: AT,
-            },
-          ],
-          pendingProposal: null,
-          facts: {},
-          language: null,
-        });
       case 'GET /share/link/comments':
         return json(200, []);
     }
@@ -211,6 +294,7 @@ export function installFakeApi() {
     calls,
     answered,
     addProfileItem,
+    turnOutcomes,
     callsTo: (route: string) => calls.filter((call) => call.route === route),
     refuse: (token: string) => refused.add(token),
     /** Refuses one action to a signed-in account, as for the read-only demo. */

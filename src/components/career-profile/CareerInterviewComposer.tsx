@@ -42,8 +42,10 @@ export function CareerInterviewComposer({
   onToggleRecording,
 }: CareerInterviewComposerProps) {
   const { t } = useLanguage();
-  const canSend = value.trim().length > 0 && !disabled && !isSending;
-  const canUseVoice = voiceStatus === 'ready' && !disabled && !isTranscribing;
+  // While recording, the transcript is still on its way into the field.
+  const canSend =
+    value.trim().length > 0 && !disabled && !isSending && !isRecording && !isTranscribing;
+  const canUseVoice = voiceStatus === 'ready' && !disabled && !isTranscribing && !isSending;
 
   const handleSend = () => {
     if (!canSend) return;
