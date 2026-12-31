@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { ClipboardPaste, MessagesSquare } from 'lucide-react';
 import { CareerNav } from '@/components/career-profile/CareerNav';
-import { GuidedInterview } from '@/components/career-profile/GuidedInterview';
+import { GuidedInterviewByTopic } from '@/components/career-profile/GuidedInterviewByTopic';
 import { QuickBuild } from '@/components/career-profile/QuickBuild';
 import { Header } from '@/components/Header';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -24,7 +24,8 @@ const MODES = [
 /**
  * Two ways to fill the career profile. The address keeps the choice, and a
  * link to a session always opens the interview. The interview is mounted only
- * when chosen, because mounting it starts a session on the server.
+ * when chosen, because mounting it starts a session on the server. It is about
+ * a job unless the address or the person names another topic.
  */
 export default function CareerInterview() {
   const { t } = useLanguage();
@@ -68,7 +69,7 @@ export default function CareerInterview() {
           ))}
         </div>
         {current === 'guided' ? (
-          <GuidedInterview />
+          <GuidedInterviewByTopic />
         ) : (
           <QuickBuild onGoGuided={() => choose('guided')} />
         )}

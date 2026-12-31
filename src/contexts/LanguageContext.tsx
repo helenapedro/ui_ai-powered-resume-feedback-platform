@@ -395,6 +395,37 @@ export type TranslationKey =
   | 'quickBuild.errorNotFound'
   | 'quickBuild.errorInvalid'
   | 'quickBuild.errorUnavailable'
+  | 'careerTopic.label'
+  | 'careerTopic.hint'
+  | 'careerTopic.openingEducation'
+  | 'careerTopic.openingTraining'
+  | 'careerTopic.openingLanguages'
+  | 'careerTopic.openingSkills'
+  | 'careerTopic.addEducation'
+  | 'careerTopic.addTraining'
+  | 'careerTopic.addLanguages'
+  | 'careerTopic.addSkills'
+  | 'careerTopic.fieldQualification'
+  | 'careerTopic.fieldCourse'
+  | 'careerTopic.fieldInstitution'
+  | 'careerTopic.fieldProvider'
+  | 'careerTopic.fieldPeriod'
+  | 'careerTopic.factsTitle'
+  | 'careerTopic.noneGiven'
+  | 'careerTopic.answerPlaceholder'
+  | 'careerTopic.skip'
+  | 'careerTopic.chooseAnother'
+  | 'careerTopic.nothingNew'
+  | 'careerTopic.cancelDescription'
+  | 'careerTopic.unavailableTitle'
+  | 'careerTopic.unavailableDescription'
+  | 'careerTopic.proposalDescription'
+  | 'careerTopic.savedAs'
+  | 'careerTopic.editLineHint'
+  | 'careerTopic.editLinesHint'
+  | 'careerTopic.tooMany'
+  | 'careerTopic.addByInterview'
+  | 'careerTopic.addByInterviewTo'
   | 'careerInterview.title'
   | 'careerInterview.opening'
   | 'careerInterview.openingNext'
@@ -835,7 +866,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'quickBuild.modeQuick': 'Quick Build',
     'quickBuild.modeQuickHint': 'Paste what you have and review what we find.',
     'quickBuild.modeGuided': 'Guided interview',
-    'quickBuild.modeGuidedHint': 'Answer questions about one job at a time.',
+    'quickBuild.modeGuidedHint': 'Answer questions about one topic at a time.',
     'quickBuild.pasteTitle': 'Start with what you already have',
     'quickBuild.pasteDescription': 'Paste the text of your CV or any notes about your career. You review everything before it is saved.',
     'quickBuild.pasteLabel': 'Paste your career text here',
@@ -875,6 +906,42 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'quickBuild.errorNotFound': 'This review is no longer available. Go back to your text and read it again.',
     'quickBuild.errorInvalid': 'This text could not be used. Check it and try again.',
     'quickBuild.errorUnavailable': 'That did not work. Your text is still here, so try again in a moment.',
+    'careerTopic.label': 'What would you like to talk about?',
+    'careerTopic.hint':
+      'Each topic is its own interview. You can switch and come back to an unfinished one.',
+    'careerTopic.openingEducation': 'Which qualification or degree would you like to add?',
+    'careerTopic.openingTraining': 'Which course, training or certificate would you like to add?',
+    'careerTopic.openingLanguages':
+      'Which languages do you speak, and how well do you speak each one?',
+    'careerTopic.openingSkills':
+      'Which skills would you like to add? For example, tools you use or things you know how to do.',
+    'careerTopic.addEducation': 'Add another qualification',
+    'careerTopic.addTraining': 'Add another course',
+    'careerTopic.addLanguages': 'Add more languages',
+    'careerTopic.addSkills': 'Add more skills',
+    'careerTopic.fieldQualification': 'Qualification',
+    'careerTopic.fieldCourse': 'Course',
+    'careerTopic.fieldInstitution': 'Institution',
+    'careerTopic.fieldProvider': 'Provider',
+    'careerTopic.fieldPeriod': 'When',
+    'careerTopic.factsTitle': 'What we know so far',
+    'careerTopic.noneGiven': 'none given',
+    'careerTopic.answerPlaceholder': 'Write your answer...',
+    'careerTopic.skip': 'I have nothing to add here',
+    'careerTopic.chooseAnother': 'You can also choose another topic above.',
+    'careerTopic.nothingNew':
+      'Everything you confirmed was already on your profile, so nothing was added.',
+    'careerTopic.cancelDescription':
+      'What is already on your profile stays there. This unfinished conversation is discarded. Interviews on other topics are not affected.',
+    'careerTopic.unavailableTitle': 'This topic is not available yet',
+    'careerTopic.unavailableDescription': 'Please try again later, or choose another topic above.',
+    'careerTopic.proposalDescription': 'Check it before it joins your profile.',
+    'careerTopic.savedAs': 'What will be saved:',
+    'careerTopic.editLineHint': 'This is the text your profile and resume will show.',
+    'careerTopic.editLinesHint': 'Write one per line. Each line becomes its own entry.',
+    'careerTopic.tooMany': 'Save at most {count} at a time.',
+    'careerTopic.addByInterview': 'Add by interview',
+    'careerTopic.addByInterviewTo': 'Add by interview: {section}',
     'careerInterview.title': 'Career Interview',
     'careerInterview.opening': 'Which company or organization was your most recent role with?',
     'careerInterview.openingNext': 'Let us add another role. Which company or organization was it with?',
@@ -883,7 +950,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.listen': 'Listen',
     'careerInterview.stopListening': 'Stop',
     'careerInterview.listenError': 'Unable to play this message',
-    'careerInterview.progressFacts': '{count} of 5 facts collected',
+    'careerInterview.progressFacts': '{count} of {total} facts collected',
     'careerInterview.tabChat': 'Chat',
     'careerInterview.tabPreview': 'Preview',
     'careerInterview.previewTitle': 'Resume preview',
@@ -1323,7 +1390,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'quickBuild.modeQuick': 'Criação rápida',
     'quickBuild.modeQuickHint': 'Cola o que já tens e revê o que encontrarmos.',
     'quickBuild.modeGuided': 'Entrevista guiada',
-    'quickBuild.modeGuidedHint': 'Responde a perguntas sobre um emprego de cada vez.',
+    'quickBuild.modeGuidedHint': 'Responda a perguntas sobre um tema de cada vez.',
     'quickBuild.pasteTitle': 'Começa com o que já tens',
     'quickBuild.pasteDescription': 'Cola o texto do teu CV ou notas sobre a tua carreira. Revês tudo antes de ser guardado.',
     'quickBuild.pasteLabel': 'Cola aqui o texto sobre a tua carreira',
@@ -1363,6 +1430,41 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'quickBuild.errorNotFound': 'Esta revisão já não está disponível. Volta ao teu texto e lê-o novamente.',
     'quickBuild.errorInvalid': 'Não foi possível usar este texto. Verifica-o e tenta novamente.',
     'quickBuild.errorUnavailable': 'Não funcionou. O teu texto continua aqui, tenta novamente daqui a pouco.',
+    'careerTopic.label': 'Sobre o que quer falar?',
+    'careerTopic.hint':
+      'Cada tema é uma entrevista à parte. Pode mudar de tema e voltar a uma que ficou a meio.',
+    'careerTopic.openingEducation': 'Que curso ou grau de ensino quer acrescentar?',
+    'careerTopic.openingTraining': 'Que curso, formação ou certificado quer acrescentar?',
+    'careerTopic.openingLanguages': 'Que línguas fala, e qual é o seu nível em cada uma?',
+    'careerTopic.openingSkills':
+      'Que competências quer acrescentar? Por exemplo, ferramentas que usa ou coisas que sabe fazer.',
+    'careerTopic.addEducation': 'Acrescentar outro curso',
+    'careerTopic.addTraining': 'Acrescentar outra formação',
+    'careerTopic.addLanguages': 'Acrescentar mais línguas',
+    'careerTopic.addSkills': 'Acrescentar mais competências',
+    'careerTopic.fieldQualification': 'Curso ou grau',
+    'careerTopic.fieldCourse': 'Curso ou formação',
+    'careerTopic.fieldInstitution': 'Instituição',
+    'careerTopic.fieldProvider': 'Entidade formadora',
+    'careerTopic.fieldPeriod': 'Quando',
+    'careerTopic.factsTitle': 'O que já sabemos',
+    'careerTopic.noneGiven': 'não indicado',
+    'careerTopic.answerPlaceholder': 'Escreva a sua resposta...',
+    'careerTopic.skip': 'Não tenho nada a acrescentar aqui',
+    'careerTopic.chooseAnother': 'Também pode escolher outro tema acima.',
+    'careerTopic.nothingNew':
+      'Tudo o que confirmou já estava no seu perfil, por isso nada foi acrescentado.',
+    'careerTopic.cancelDescription':
+      'O que já está no seu perfil fica lá. Esta conversa por terminar é descartada. As entrevistas sobre outros temas não são afetadas.',
+    'careerTopic.unavailableTitle': 'Este tema ainda não está disponível',
+    'careerTopic.unavailableDescription': 'Tente mais tarde ou escolha outro tema acima.',
+    'careerTopic.proposalDescription': 'Confirme antes de entrar no seu perfil.',
+    'careerTopic.savedAs': 'O que será guardado:',
+    'careerTopic.editLineHint': 'Este é o texto que o seu perfil e o seu CV vão mostrar.',
+    'careerTopic.editLinesHint': 'Escreva uma por linha. Cada linha é guardada em separado.',
+    'careerTopic.tooMany': 'Guarde no máximo {count} de cada vez.',
+    'careerTopic.addByInterview': 'Acrescentar por entrevista',
+    'careerTopic.addByInterviewTo': 'Acrescentar por entrevista: {section}',
     'careerInterview.title': 'Entrevista de Carreira',
     'careerInterview.opening': 'Em que empresa ou organização trabalhaste mais recentemente?',
     'careerInterview.openingNext': 'Vamos adicionar outro cargo. Em que empresa ou organização foi?',
@@ -1371,7 +1473,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'careerInterview.listen': 'Ouvir',
     'careerInterview.stopListening': 'Parar',
     'careerInterview.listenError': 'Não foi possível reproduzir esta mensagem',
-    'careerInterview.progressFacts': '{count} de 5 dados recolhidos',
+    'careerInterview.progressFacts': '{count} de {total} dados recolhidos',
     'careerInterview.tabChat': 'Conversa',
     'careerInterview.tabPreview': 'Pré-visualização',
     'careerInterview.previewTitle': 'Pré-visualização do CV',

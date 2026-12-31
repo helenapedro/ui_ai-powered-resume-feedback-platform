@@ -48,6 +48,7 @@ interface FakeSession {
   messages: Record<string, unknown>[];
   pendingProposal: Record<string, unknown> | null;
   facts: Record<string, string>;
+  topic?: string;
 }
 
 const SECTION_CATEGORIES: Record<string, string> = {
@@ -99,7 +100,11 @@ export function installFakeApi() {
 
   const calls: FakeCall[] = [];
   const sessions: Record<string, FakeSession[]> = { alpha: [], beta: [] };
-  const addSession = (name: string) => {
+  /** What the next proposal on a topic other than a job contains. */
+  const topicFacts: Record<string, string> = {};
+  /** As before the server knew topics: every interview is about a job. */
+  const server = { knowsTopics: true };
+  const addSession = (name: string, topic = 'WORK_EXPERIENCE') => {
     const count = sessions[name].length;
     const session: FakeSession = {
       sessionId: `${name}-session${count ? `-${count + 1}` : ''}`,
@@ -109,6 +114,7 @@ export function installFakeApi() {
       messages: [],
       pendingProposal: null,
       facts: {},
+      ...(server.knowsTopics ? { topic } : {}),
     };
     sessions[name].push(session);
     return session;
@@ -156,19 +162,22 @@ export function installFakeApi() {
       say(session, 'AGENT', `reply for ${name}`);
       session.sessionVersion += 1;
       session.status = 'IN_PROGRESS';
-      session.facts = { employer: 'Contoso' };
+      const isJob = (session.topic ?? 'WORK_EXPERIENCE') === 'WORK_EXPERIENCE';
+      session.facts = isJob ? { employer: 'Contoso' } : { ...topicFacts };
       if (outcome === 'proposal') {
-        session.facts = {
-          employer: 'Contoso',
-          job_title: 'Engineer',
-          start_date: 'March 2022',
-          end_date: 'Present',
-          responsibilities: '- Built things',
-        };
+        if (isJob) {
+          session.facts = {
+            employer: 'Contoso',
+            job_title: 'Engineer',
+            start_date: 'March 2022',
+            end_date: 'Present',
+            responsibilities: '- Built things',
+          };
+        }
         session.status = 'AWAITING_CONFIRMATION';
         session.pendingProposal = {
           proposalId: `${session.sessionId}-proposal`,
-          category: 'WORK_EXPERIENCE',
+          category: session.topic ?? 'WORK_EXPERIENCE',
           facts: session.facts,
           confirmationStatus: 'PENDING',
         };
@@ -181,6 +190,16 @@ export function installFakeApi() {
     session.pendingProposal = null;
     if (action === '/cancel') {
       session.status = 'CANCELLED';
+    } else if (body.decision === 'REJECT') {
+      session.status = 'IN_PROGRESS';
+    } else if (session.topic && session.topic !== 'WORK_EXPERIENCE') {
+      session.status = 'COMPLETED';
+      const { entry } = (body.editedFacts as Record<string, string>) ?? session.facts;
+      const added = entry
+        .split('\n')
+        .filter((line) => !profileItems[name].some((item) => item.factValue === line));
+      added.forEach((line) => addProfileItem(name, session.topic!, 'entry', line));
+      return json(200, { ...summary(session), confirmedFacts: added.length });
     } else {
       session.status = 'COMPLETED';
       Object.entries(session.facts).forEach(([key, value]) =>
@@ -327,8 +346,9 @@ export function installFakeApi() {
     }
 
     if (route === 'POST /career-profile/sessions') {
-      const open = sessions[name].find((one) => !isOver(one));
-      return json(200, summary(open ?? addSession(name)));
+      const topic = server.knowsTopics ? String(body.topic ?? 'WORK_EXPERIENCE') : undefined;
+      const open = sessions[name].find((one) => !isOver(one) && one.topic === topic);
+      return json(200, summary(open ?? addSession(name, topic)));
     }
     const sessionRoute = route.match(/^(GET|POST) \/career-profile\/sessions\/([^/]+)(.*)$/);
     const session = sessionRoute && sessions[name].find((one) => one.sessionId === sessionRoute[2]);
@@ -416,6 +436,12 @@ export function installFakeApi() {
     answered,
     addProfileItem,
     turnOutcomes,
+    topicFacts,
+    /** Forgets the topics, also of the interviews that exist. */
+    forgetTopics() {
+      server.knowsTopics = false;
+      Object.values(sessions).flat().forEach((one) => delete one.topic);
+    },
     textImport,
     generationSteps,
     /** As when the resume it created was deleted. */
