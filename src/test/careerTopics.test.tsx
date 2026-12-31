@@ -223,3 +223,19 @@ it('links each profile section to its interview, in Portuguese too', async () =>
   expect(screen.getByRole('button', { name: 'Não tenho nada a acrescentar aqui' })).toBeTruthy();
   expect(startedTopics()).toEqual(['LANGUAGE']);
 });
+
+it.each([
+  ['en', 'You', 'Send', 'maria silva', 'M'],
+  ['en', 'You', 'Send', null, 'Y'],
+  ['pt', 'Você', 'Enviar', null, 'V'],
+])('shows the right letter beside an answer (%s, %s)', async (language, label, send, name, letter) => {
+  localStorage.setItem('resume-feedback-language', language as string);
+  api.fullNames.alpha = name;
+  openApp(SKILLS);
+  const field = await screen.findByPlaceholderText(language === 'pt' ? 'Escreva a sua resposta...' : 'Write your answer...');
+  await waitFor(() => expect((field as HTMLTextAreaElement).disabled).toBe(false));
+  await enterText(field, 'my answer');
+  await clickButton(send as string);
+  const row = (await screen.findByText(label as string, { selector: 'span' })).closest('.flex-row-reverse');
+  await waitFor(() => expect(row?.firstElementChild?.textContent).toBe(letter));
+});

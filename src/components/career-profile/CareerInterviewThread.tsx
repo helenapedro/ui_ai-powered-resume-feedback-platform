@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { CareerEntryProposalCard } from '@/components/career-profile/CareerEntryProposalCard';
 import { CareerProposalCard } from '@/components/career-profile/CareerProposalCard';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useAuth } from '@/contexts/useAuth';
 import type { CareerTopic } from '@/lib/career-topics';
 import type { CareerThreadMessage } from '@/features/career-profile/useCareerInterview';
 import type { ReplyPlayback } from '@/features/career-profile/useReplyPlayback';
@@ -15,6 +14,8 @@ import type { CareerConfirmationDecision, CareerProposalResponse } from '@/types
 
 interface CareerInterviewThreadProps {
   topic: CareerTopic;
+  /** The account holder's name; null when the account has none. */
+  userName: string | null;
   messages: CareerThreadMessage[];
   /** The answer on its way to the server, shown until the thread has it. */
   sendingText: string | null;
@@ -33,6 +34,7 @@ interface CareerInterviewThreadProps {
 
 export function CareerInterviewThread({
   topic,
+  userName,
   messages,
   sendingText,
   pendingProposal,
@@ -43,7 +45,8 @@ export function CareerInterviewThread({
   children,
 }: CareerInterviewThreadProps) {
   const { language, t } = useLanguage();
-  const { user } = useAuth();
+  // Without a name, the letter follows the label shown beside it.
+  const userInitial = (userName || t('careerInterview.youLabel')).charAt(0).toUpperCase();
   const scrollRef = useRef<HTMLDivElement>(null);
   const isOver = Boolean(children);
 
@@ -69,7 +72,7 @@ export function CareerInterviewThread({
                 : 'bg-secondary text-secondary-foreground'
             }
           >
-            {isUser ? user?.username?.charAt(0).toUpperCase() || 'Y' : <Bot className="h-5 w-5" />}
+            {isUser ? userInitial : <Bot className="h-5 w-5" />}
           </AvatarFallback>
         </Avatar>
         <div className={`min-w-0 flex-1 ${isUser ? 'text-right' : ''}`}>
