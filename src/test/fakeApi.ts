@@ -104,6 +104,8 @@ export function installFakeApi() {
   const topicFacts: Record<string, string> = {};
   /** As before the server knew topics: every interview is about a job. */
   const server = { knowsTopics: true };
+  /** Names on the accounts; null is an account without one. */
+  const fullNames: Record<string, string | null> = { alpha: 'alpha person', beta: 'beta person' };
   const addSession = (name: string, topic = 'WORK_EXPERIENCE') => {
     const count = sessions[name].length;
     const session: FakeSession = {
@@ -385,7 +387,7 @@ export function installFakeApi() {
 
     switch (route) {
       case 'GET /users/me':
-        return json(200, { id: `${name}-id`, email: `${name}@example.com`, fullName: `${name} person` });
+        return json(200, { id: `${name}-id`, email: `${name}@example.com`, fullName: fullNames[name] });
       case 'PATCH /users/me':
         return json(200, { id: `${name}-id`, email: `${name}@example.com`, ...body });
       case 'GET /resumes':
@@ -435,6 +437,7 @@ export function installFakeApi() {
     calls,
     answered,
     addProfileItem,
+    fullNames,
     turnOutcomes,
     topicFacts,
     /** Forgets the topics, also of the interviews that exist. */

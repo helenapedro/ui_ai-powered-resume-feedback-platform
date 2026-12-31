@@ -55,6 +55,7 @@ export function GuidedInterview({
   const [tab, setTab] = useState<'chat' | 'preview'>('chat');
   const { toast } = useToast();
   const { data: currentUser } = useCurrentUserQuery();
+  const userName = currentUser?.fullName?.trim() || null;
   const interview = useCareerInterview({
     initialSessionId,
     initialTopic,
@@ -295,6 +296,7 @@ export function GuidedInterview({
                   ) : (
                     <CareerInterviewThread
                       topic={topic}
+                      userName={userName}
                       messages={interview.messages}
                       sendingText={interview.sendingText}
                       pendingProposal={interview.pendingProposal}
@@ -381,7 +383,7 @@ export function GuidedInterview({
               }`}
             >
               <CareerResumePreview
-                name={currentUser?.fullName?.trim() || null}
+                name={userName}
                 summary={interview.profile?.summary ?? null}
                 items={interview.profile?.items ?? []}
                 pending={
