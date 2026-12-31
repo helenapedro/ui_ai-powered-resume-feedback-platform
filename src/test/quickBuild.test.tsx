@@ -179,7 +179,7 @@ it('offers the language of the text', async () => {
   openApp(PAGE);
   await read();
   await clickButton('Switch');
-  await screen.findByText('Revê o que encontrámos');
+  await screen.findByText('Reveja o que encontrámos');
   expect(screen.queryByText(/Mudar para/)).toBeNull();
 });
 
