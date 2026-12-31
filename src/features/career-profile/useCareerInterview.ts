@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useAuth } from '@/contexts/useAuth';
 import type { TranslationKey } from '@/contexts/LanguageContext';
 import { getInterviewDraft, setInterviewDraft } from '@/lib/interview-draft';
+import { careerTopic, type CareerTopic } from '@/lib/career-topics';
 import { ApiError } from '@/services/api-errors';
+import { CareerTopicUnavailableError } from '@/services/career-profile';
 import {
   useCancelCareerSessionMutation,
   useCareerProfileQuery,
@@ -16,7 +17,6 @@ import {
 } from '@/features/career-profile/queries';
 import type {
   CareerConfirmationDecision,
-  CareerFactField,
   CareerMessageRole,
   CareerSessionDetailResponse,
 } from '@/types';
@@ -27,12 +27,7 @@ export const CAREER_INTERVIEW_MAX_MESSAGE_LENGTH = 4000;
 export const CAREER_VOICE_MAX_RECORD_SECONDS = 120;
 
 export type CareerInterviewActionErrorKind =
-  | 'conflict'
-  | 'agent'
-  | 'auth'
-  | 'generic'
-  | 'input'
-  | 'voice';
+  'conflict' | 'agent' | 'auth' | 'generic' | 'input' | 'topic' | 'voice';
 
 export type CareerVoiceStatus = 'ready' | 'unsupported' | 'denied';
 
@@ -162,15 +157,22 @@ function threadOf(
   return messages;
 }
 
-export const CAREER_FACT_FIELDS: CareerFactField[] = [
-  'employer',
-  'job_title',
-  'start_date',
-  'end_date',
-  'responsibilities',
-];
+/** The last answer sent per session, until the server is known to have it. */
+export type PendingSends = Map<string, { key: string; text: string }>;
+
+interface CareerInterviewOptions {
+  /** An existing interview to open. It decides the topic itself. */
+  initialSessionId: string | null;
+  /** What to talk about when there is no interview to open. */
+  initialTopic: CareerTopic;
+  /** Outlives this interview, so a retry after changing topic keeps its key. */
+  pendingSends: RefObject<PendingSends>;
+  /** The next interview on the same topic took over this conversation. */
+  onContinue: (topic: CareerTopic) => void;
+}
 
 function classifyError(error: unknown): CareerInterviewActionErrorKind {
+  if (error instanceof CareerTopicUnavailableError) return 'topic';
   if (error instanceof ApiError) {
     if (error.status === 409) return 'conflict';
     if (error.status === 502 || error.status === 503) return 'agent';
@@ -190,19 +192,28 @@ function classifyError(error: unknown): CareerInterviewActionErrorKind {
  * the session version from the refetched detail. Turn responses are never
  * merged locally because they carry no facts map.
  *
- * The server keeps one session per job. Adding another job opens the next
- * session, and the earlier messages stay on screen above it.
+ * The server keeps one session per job or other topic. Adding another opens
+ * the next session, and the earlier messages stay on screen above it.
+ *
+ * One use of this hook stays on one topic: another topic is another use.
  */
-export function useCareerInterview() {
-  const [searchParams, setSearchParams] = useSearchParams();
+export function useCareerInterview({
+  initialSessionId,
+  initialTopic,
+  pendingSends,
+  onContinue,
+}: CareerInterviewOptions) {
   // A resume import lands here with ?sessionId= so the interview opens
   // the import session (zero messages, pending proposal) instead of
-  // starting a fresh session. Without the parameter the page behaves
-  // exactly as before and starts a new session on mount.
-  const initialSessionId = searchParams.get('sessionId');
+  // starting a fresh session. Without the parameter the page starts a
+  // session on mount, or returns to the open one on that topic.
   const [sessionId, setSessionId] = useState<string | null>(initialSessionId);
   const userId = useAuth().user?.id;
-  const [draft, setDraftState] = useState<string>(() => getInterviewDraft(userId));
+  const [draft, setDraftState] = useState<string>(() =>
+    getInterviewDraft(userId, initialSessionId),
+  );
+  // The profile already had everything that was confirmed in this session.
+  const [unchangedSessionId, setUnchangedSessionId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<CareerInterviewActionError | null>(null);
   const [sendingText, setSendingText] = useState<string | null>(null);
   const [history, setHistory] = useState<CareerThreadMessage[]>([]);
@@ -220,9 +231,6 @@ export function useCareerInterview() {
       : 'unsupported',
   );
 
-  // One idempotency key per user send, kept stable across retries of the
-  // same text. A changed text is a new intent and gets a fresh key.
-  const pendingSendRef = useRef<{ key: string; text: string; sessionId: string } | null>(null);
   const isDeliveringRef = useRef(false);
   const startAttemptedRef = useRef(false);
 
@@ -275,10 +283,13 @@ export function useCareerInterview() {
 
   const startSession = useCallback(() => {
     setActionError(null);
-    startMutateRef.current(undefined, {
-      onSuccess: (session) => setSessionId(session.sessionId),
+    startMutateRef.current(initialTopic.topic, {
+      onSuccess: (session) => {
+        setDraftState(getInterviewDraft(userId, session.sessionId));
+        setSessionId(session.sessionId);
+      },
     });
-  }, []);
+  }, [initialTopic, userId]);
 
   useEffect(() => {
     if (startAttemptedRef.current || initialSessionId) return;
@@ -292,6 +303,7 @@ export function useCareerInterview() {
   }, [startSession, initialSessionId]);
 
   const detail: CareerSessionDetailResponse | undefined = sessionQuery.data;
+  const topic = detail ? careerTopic(detail.topic) : initialTopic;
   const sessionVersion = detail?.sessionVersion ?? 0;
   const status = detail?.status ?? 'NOT_STARTED';
   const isTerminal = status === 'COMPLETED' || status === 'CANCELLED';
@@ -300,8 +312,7 @@ export function useCareerInterview() {
       ? detail.pendingProposal
       : null;
   const isSending = sendingText !== null;
-  const openingKey: TranslationKey =
-    history.length > 0 ? 'careerInterview.openingNext' : 'careerInterview.opening';
+  const openingKey = history.length > 0 ? topic.openingNext : topic.opening;
   const messages = useMemo(
     () => [...history, ...(detail ? threadOf(detail, openingKey) : [])],
     [history, detail, openingKey],
@@ -312,9 +323,9 @@ export function useCareerInterview() {
   const setDraft = useCallback(
     (value: string) => {
       setDraftState(value);
-      setInterviewDraft(userId, value);
+      setInterviewDraft(userId, sessionId, value);
     },
-    [userId],
+    [userId, sessionId],
   );
 
   const clearDraft = useCallback(() => setDraft(''), [setDraft]);
@@ -393,8 +404,7 @@ export function useCareerInterview() {
             }
           }
           const base = liveBaseRef.current;
-          const combined =
-            base && liveText ? `${base} ${liveText}` : `${base}${liveText}`;
+          const combined = base && liveText ? `${base} ${liveText}` : `${base}${liveText}`;
           setDraft(combined.slice(0, CAREER_INTERVIEW_MAX_MESSAGE_LENGTH));
         };
         // A failed recognizer must not spin: an error ends the attempt
@@ -474,9 +484,7 @@ export function useCareerInterview() {
           // (audio/webm, audio/mp4, audio/mpeg, audio/wav), so the
           // codec parameter MediaRecorder reports
           // (audio/webm;codecs=opus) must not reach the server.
-          const type = (mimeType ?? chunks[0]?.type ?? 'audio/webm')
-            .split(';')[0]
-            .trim();
+          const type = (mimeType ?? chunks[0]?.type ?? 'audio/webm').split(';')[0].trim();
           const audio = new Blob(chunks, { type });
           recorderStreamRef.current?.getTracks().forEach((track) => track.stop());
           recorderStreamRef.current = null;
@@ -540,7 +548,19 @@ export function useCareerInterview() {
           reportError(error, 'Unable to start recording.');
         }
       });
-  }, [sessionId, isTerminal, isRecording, transcribeMutation.isPending, voiceStatus, reportError, setDraft, stopRecording, startLiveTranscription, draft, detail]);
+  }, [
+    sessionId,
+    isTerminal,
+    isRecording,
+    transcribeMutation.isPending,
+    voiceStatus,
+    reportError,
+    setDraft,
+    stopRecording,
+    startLiveTranscription,
+    draft,
+    detail,
+  ]);
 
   const toggleRecording = useCallback(() => {
     if (isRecording) {
@@ -570,12 +590,12 @@ export function useCareerInterview() {
     async (text: string) => {
       const message = text.trim();
       if (!message || !sessionId || !detail || isTerminal || isDeliveringRef.current) return;
-      const pending = pendingSendRef.current;
-      const key =
-        pending && pending.text === message && pending.sessionId === sessionId
-          ? pending.key
-          : crypto.randomUUID();
-      pendingSendRef.current = { key, text: message, sessionId };
+      // One idempotency key per answer, kept across retries of the same
+      // text. A changed text is a new intent and gets a fresh key.
+      const sends = pendingSends.current;
+      const pending = sends.get(sessionId);
+      const key = pending?.text === message ? pending.key : crypto.randomUUID();
+      sends.set(sessionId, { key, text: message });
       isDeliveringRef.current = true;
       setActionError(null);
       setSendingText(message);
@@ -592,8 +612,11 @@ export function useCareerInterview() {
       }
       if (!isMountedRef.current) {
         // The page is gone. A sent answer must not come back as a draft.
-        if (!failure && getInterviewDraft(userId).trim() === message) {
-          setInterviewDraft(userId, '');
+        if (!failure) {
+          sends.delete(sessionId);
+          if (getInterviewDraft(userId, sessionId).trim() === message) {
+            setInterviewDraft(userId, sessionId, '');
+          }
         }
         return;
       }
@@ -609,7 +632,7 @@ export function useCareerInterview() {
         latest.sessionVersion > sessionVersion &&
         lastAnswer?.content === message;
       if (!failure || savedAnyway) {
-        pendingSendRef.current = null;
+        sends.delete(sessionId);
         clearDraft();
         if (!latest) void refetchSession();
       } else {
@@ -629,6 +652,7 @@ export function useCareerInterview() {
       clearDraft,
       reportError,
       userId,
+      pendingSends,
     ],
   );
 
@@ -643,12 +667,17 @@ export function useCareerInterview() {
       confirmMutation.mutate(
         { proposalId, decision, expectedSessionVersion: sessionVersion, editedFacts },
         {
-          onSuccess: () => setActionError(null),
+          onSuccess: (result) => {
+            setActionError(null);
+            if (topic.section && decision !== 'REJECT' && result.confirmedFacts === 0) {
+              setUnchangedSessionId(sessionId);
+            }
+          },
           onError: (error) => reportError(error, 'Unable to confirm proposal.'),
         },
       );
     },
-    [sessionId, confirmMutation, sessionVersion, reportError],
+    [sessionId, confirmMutation, sessionVersion, reportError, topic],
   );
 
   const cancelSession = useCallback(() => {
@@ -667,29 +696,45 @@ export function useCareerInterview() {
     startSession();
   }, [startSession]);
 
-  /** Opens the next session once this one is over. */
+  /** Opens the next session on the same topic once this one is over. */
   const startNext = useCallback(() => {
     if (!detail || !isTerminal || startMutation.isPending) return;
     setActionError(null);
-    startMutateRef.current(undefined, {
+    startMutateRef.current(topic.topic, {
       onSuccess: (session) => {
         // A cancelled conversation was discarded; a finished one stays.
         setHistory((earlier) =>
           detail.status === 'COMPLETED' ? [...earlier, ...threadOf(detail, openingKey)] : [],
         );
-        pendingSendRef.current = null;
+        // What was typed before a cancelled interview ended moves on with it.
+        const next = draft || getInterviewDraft(userId, session.sessionId);
+        setInterviewDraft(userId, detail.sessionId, '');
+        setInterviewDraft(userId, session.sessionId, next);
+        setDraftState(next);
         // The address may name the finished session. Without this, a reload
         // would go back to it.
         startAttemptedRef.current = true;
-        setSearchParams({ mode: 'guided' }, { replace: true });
+        onContinue(topic);
         setSessionId(session.sessionId);
       },
       onError: (error) => reportError(error, 'Unable to start the interview.'),
     });
-  }, [detail, isTerminal, startMutation.isPending, openingKey, setSearchParams, reportError]);
+  }, [
+    detail,
+    isTerminal,
+    startMutation.isPending,
+    openingKey,
+    topic,
+    draft,
+    userId,
+    onContinue,
+    reportError,
+  ]);
 
   return {
     sessionId,
+    topic,
+    isUnchanged: sessionId !== null && unchangedSessionId === sessionId,
     detail,
     messages,
     status,

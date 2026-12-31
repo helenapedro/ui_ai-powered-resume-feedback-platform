@@ -317,6 +317,14 @@ export type CareerProfileStatus = 'ACTIVE';
 
 export type CareerItemConfirmationStatus = 'CONFIRMED';
 
+/** What one guided interview is about. */
+export type CareerInterviewTopic =
+  | 'WORK_EXPERIENCE'
+  | 'EDUCATION'
+  | 'TRAINING'
+  | 'LANGUAGE'
+  | 'SKILL';
+
 export type CareerFactField = 'employer' | 'job_title' | 'start_date' | 'end_date' | 'responsibilities';
 
 export interface CareerSessionResponse {
@@ -327,6 +335,8 @@ export interface CareerSessionResponse {
   createdAt: string;
   updatedAt: string;
   expiresAt: string;
+  /** Missing from a server that predates topics: a job. */
+  topic?: CareerInterviewTopic;
 }
 
 export interface CareerMessageResponse {
@@ -358,6 +368,8 @@ export interface CareerSessionDetailResponse {
   pendingProposal: CareerProposalResponse | null;
   facts: Record<string, string>;
   language: string | null;
+  /** Missing from a server that predates topics: a job. */
+  topic?: CareerInterviewTopic;
 }
 
 export interface CareerTurnResponse {
@@ -385,6 +397,7 @@ export interface CareerConfirmationResponse {
   proposalStatus: CareerProposalStatus;
   sessionStatus: CareerSessionStatus;
   sessionVersion: number;
+  /** Facts of a job, or entries of another topic that were not on the profile yet. */
   confirmedFacts: number;
 }
 

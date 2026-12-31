@@ -10,6 +10,7 @@ import type {
   CareerConfirmTextImportResponse,
   CareerCreateSectionEntryRequest,
   CareerExperienceResponse,
+  CareerInterviewTopic,
   CareerProfileResponse,
   CareerResumeGenerationResponse,
   CareerResumeImportRequest,
@@ -26,9 +27,26 @@ import type {
   CareerUpdateExperienceRequest,
 } from '@/types';
 
+/** The server answered with an interview about something else. */
+export class CareerTopicUnavailableError extends Error {}
+
 export const careerProfileService = {
-  async createSession(): Promise<CareerSessionResponse> {
-    return apiClient.post<CareerSessionResponse>('/career-profile/sessions');
+  /**
+   * Returns the open interview on this topic, or a new one. A server that
+   * predates topics ignores the request body and answers with the job
+   * interview, which must not be shown as anything else.
+   */
+  async createSession(topic: CareerInterviewTopic): Promise<CareerSessionResponse> {
+    if (topic === 'WORK_EXPERIENCE') {
+      return apiClient.post<CareerSessionResponse>('/career-profile/sessions');
+    }
+    const session = await apiClient.post<CareerSessionResponse>('/career-profile/sessions', {
+      topic,
+    });
+    if (session.topic !== topic) {
+      throw new CareerTopicUnavailableError(`No interview about ${topic}`);
+    }
+    return session;
   },
 
   async getSession(sessionId: string): Promise<CareerSessionDetailResponse> {

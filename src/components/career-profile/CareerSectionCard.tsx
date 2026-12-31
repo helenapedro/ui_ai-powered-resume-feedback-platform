@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Loader2, MessagesSquare, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,29 +24,31 @@ import {
 } from '@/features/career-profile/queries';
 import { useToast } from '@/hooks/use-toast';
 import type { CareerSectionEntry } from '@/lib/career-profile';
+import { careerTopicFromAddress, guidedInterviewParams } from '@/lib/career-topics';
 import type { CareerSectionKind } from '@/types';
 
 /** The server refuses longer entries. */
 const MAX_ENTRY_LENGTH = 1024;
 
-const SECTION_COPY: Record<CareerSectionKind, { title: TranslationKey; example: TranslationKey }> = {
-  education: {
-    title: 'careerProfile.sectionEducation',
-    example: 'careerProfile.sectionEducationExample',
-  },
-  training: {
-    title: 'careerProfile.sectionTraining',
-    example: 'careerProfile.sectionTrainingExample',
-  },
-  languages: {
-    title: 'careerProfile.sectionLanguages',
-    example: 'careerProfile.sectionLanguagesExample',
-  },
-  skills: {
-    title: 'careerProfile.sectionSkills',
-    example: 'careerProfile.sectionSkillsExample',
-  },
-};
+const SECTION_COPY: Record<CareerSectionKind, { title: TranslationKey; example: TranslationKey }> =
+  {
+    education: {
+      title: 'careerProfile.sectionEducation',
+      example: 'careerProfile.sectionEducationExample',
+    },
+    training: {
+      title: 'careerProfile.sectionTraining',
+      example: 'careerProfile.sectionTrainingExample',
+    },
+    languages: {
+      title: 'careerProfile.sectionLanguages',
+      example: 'careerProfile.sectionLanguagesExample',
+    },
+    skills: {
+      title: 'careerProfile.sectionSkills',
+      example: 'careerProfile.sectionSkillsExample',
+    },
+  };
 
 function SectionEntryRow({ item }: { item: CareerSectionEntry }) {
   const { t } = useLanguage();
@@ -69,7 +72,8 @@ function SectionEntryRow({ item }: { item: CareerSectionEntry }) {
     updateMutation.mutate(entry, {
       onSuccess: () => setDraft(null),
       // The field stays open with the text, so it can be tried again.
-      onError: () => showError('careerProfile.editErrorTitle', 'careerProfile.editErrorDescription'),
+      onError: () =>
+        showError('careerProfile.editErrorTitle', 'careerProfile.editErrorDescription'),
     });
   };
 
@@ -204,9 +208,22 @@ export function CareerSectionCard({ kind, entries }: CareerSectionCardProps) {
   return (
     <Card>
       <CardContent className="space-y-3 p-6">
-        <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold leading-tight">{title}</h2>
-          <Badge variant="secondary">{entries.length}</Badge>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold leading-tight">{title}</h2>
+            <Badge variant="secondary">{entries.length}</Badge>
+          </div>
+          <Button asChild size="sm" variant="ghost">
+            <Link
+              to={`/career-profile/interview?${new URLSearchParams(
+                guidedInterviewParams(careerTopicFromAddress(kind)),
+              )}`}
+              aria-label={t('careerTopic.addByInterviewTo', { section: title })}
+            >
+              <MessagesSquare className="mr-2 h-4 w-4" />
+              {t('careerTopic.addByInterview')}
+            </Link>
+          </Button>
         </div>
         {entries.length > 0 ? (
           <ul className="space-y-1">

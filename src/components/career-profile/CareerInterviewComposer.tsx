@@ -1,7 +1,7 @@
 import { Loader2, Mic, Send, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import {
   CAREER_INTERVIEW_MAX_MESSAGE_LENGTH,
   CAREER_VOICE_MAX_RECORD_SECONDS,
@@ -9,6 +9,7 @@ import {
 } from '@/features/career-profile/useCareerInterview';
 
 interface CareerInterviewComposerProps {
+  placeholder: TranslationKey;
   value: string;
   onChange: (value: string) => void;
   onSend: (value: string) => void;
@@ -29,6 +30,7 @@ function formatRecordingTime(totalSeconds: number): string {
 }
 
 export function CareerInterviewComposer({
+  placeholder,
   value,
   onChange,
   onSend,
@@ -55,7 +57,7 @@ export function CareerInterviewComposer({
   return (
     <div className="space-y-2">
       <Textarea
-        placeholder={t('careerInterview.sendPlaceholder')}
+        placeholder={t(placeholder)}
         value={value}
         maxLength={CAREER_INTERVIEW_MAX_MESSAGE_LENGTH}
         onChange={(event) => onChange(event.target.value)}

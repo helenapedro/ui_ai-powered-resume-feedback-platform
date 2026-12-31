@@ -10,6 +10,7 @@ import type {
   CareerConfirmProposalRequest,
   CareerConfirmTextImportRequest,
   CareerCreateSectionEntryRequest,
+  CareerInterviewTopic,
   CareerResumeImportRequest,
   CareerSubmitTurnRequest,
   CareerTextImportRequest,
@@ -54,7 +55,7 @@ export function useRefreshCareerSession(sessionId: string) {
 
 export function useCreateCareerSessionMutation() {
   return useMutation({
-    mutationFn: () => careerProfileService.createSession(),
+    mutationFn: (topic: CareerInterviewTopic) => careerProfileService.createSession(topic),
   });
 }
 

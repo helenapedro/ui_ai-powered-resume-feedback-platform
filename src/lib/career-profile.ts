@@ -1,5 +1,14 @@
 import type { TranslationKey } from '@/contexts/LanguageContext';
-import type { CareerProfileItemResponse, CareerSectionKind } from '@/types';
+import type { CareerFactField, CareerProfileItemResponse, CareerSectionKind } from '@/types';
+
+/** What describes one job, in the order it is asked and shown. */
+export const CAREER_FACT_FIELDS: CareerFactField[] = [
+  'employer',
+  'job_title',
+  'start_date',
+  'end_date',
+  'responsibilities',
+];
 
 export interface CareerExperience {
   originProposalId: string;

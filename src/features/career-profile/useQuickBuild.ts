@@ -5,8 +5,7 @@ import {
   useConfirmCareerTextImportMutation,
   useImportCareerTextMutation,
 } from '@/features/career-profile/queries';
-import { CAREER_FACT_FIELDS } from '@/features/career-profile/useCareerInterview';
-import { CAREER_SECTION_KINDS } from '@/lib/career-profile';
+import { CAREER_FACT_FIELDS, CAREER_SECTION_KINDS } from '@/lib/career-profile';
 import {
   EMPTY_QUICK_BUILD_DRAFT,
   getQuickBuildDraft,

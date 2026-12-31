@@ -38,7 +38,7 @@ it('uses the language of the page', async () => {
   localStorage.setItem('resume-feedback-language', 'pt');
   openApp(PAGE);
   await clickButton('Criar PDF');
-  await screen.findByText('O teu PDF está pronto');
+  await screen.findByText('O seu PDF está pronto');
   expect(api.callsTo(CREATE)[0].body).toEqual({ language: 'pt' });
 });
 

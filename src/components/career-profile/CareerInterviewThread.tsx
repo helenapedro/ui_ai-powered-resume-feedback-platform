@@ -4,14 +4,17 @@ import { formatDistanceToNow } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { CareerEntryProposalCard } from '@/components/career-profile/CareerEntryProposalCard';
 import { CareerProposalCard } from '@/components/career-profile/CareerProposalCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/useAuth';
+import type { CareerTopic } from '@/lib/career-topics';
 import type { CareerThreadMessage } from '@/features/career-profile/useCareerInterview';
 import type { ReplyPlayback } from '@/features/career-profile/useReplyPlayback';
 import type { CareerConfirmationDecision, CareerProposalResponse } from '@/types';
 
 interface CareerInterviewThreadProps {
+  topic: CareerTopic;
   messages: CareerThreadMessage[];
   /** The answer on its way to the server, shown until the thread has it. */
   sendingText: string | null;
@@ -29,6 +32,7 @@ interface CareerInterviewThreadProps {
 }
 
 export function CareerInterviewThread({
+  topic,
   messages,
   sendingText,
   pendingProposal,
@@ -134,7 +138,15 @@ export function CareerInterviewThread({
         </>
       ) : null}
       {/* Nothing can be said while a proposal is open, so it is always last. */}
-      {pendingProposal ? (
+      {pendingProposal && topic.section ? (
+        <CareerEntryProposalCard
+          key={pendingProposal.proposalId}
+          topic={topic}
+          proposal={pendingProposal}
+          isConfirming={isConfirming}
+          onConfirm={onConfirm}
+        />
+      ) : pendingProposal ? (
         <CareerProposalCard
           key={pendingProposal.proposalId}
           proposal={pendingProposal}
