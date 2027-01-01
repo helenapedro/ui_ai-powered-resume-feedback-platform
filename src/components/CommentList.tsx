@@ -45,6 +45,9 @@ function isForbiddenError(error: unknown) {
   return error instanceof ApiError && error.status === 403;
 }
 
+/** The first whole character, so accents and emoji are not cut in half. */
+const initialOf = (name: string) => [...name.trim().normalize('NFC')][0]?.toUpperCase();
+
 interface CommentListProps {
   comments: Comment[];
   isLoading: boolean;
@@ -52,6 +55,8 @@ interface CommentListProps {
   onEditComment?: (commentId: string, content: string) => Promise<void>;
   onDeleteComment?: (commentId: string) => Promise<void>;
   resumeOwnerId?: string;
+  /** The name the server puts on this person's comments here; their email by default. */
+  ownLabel?: string;
 }
 
 export function CommentList({
@@ -61,6 +66,7 @@ export function CommentList({
   onEditComment,
   onDeleteComment,
   resumeOwnerId,
+  ownLabel,
 }: CommentListProps) {
   const { user } = useAuth();
   const { language } = useLanguage();
@@ -78,6 +84,7 @@ export function CommentList({
         addError: 'Não foi possível adicionar o comentário.',
         updateError: 'Não foi possível atualizar o comentário.',
         deleteError: 'Não foi possível eliminar o comentário.',
+        guest: 'Convidado',
         guestPlaceholder: 'O seu nome (ex.: Recrutador/a)',
         commentPlaceholder: 'Adicione um comentário de revisão para esta versão',
         addComment: 'Adicionar comentário',
@@ -96,6 +103,7 @@ export function CommentList({
         addError: 'Unable to add comment.',
         updateError: 'Unable to update comment.',
         deleteError: 'Unable to delete comment.',
+        guest: 'Guest',
         guestPlaceholder: 'Your name (e.g. Recruiter, Hiring Manager)',
         commentPlaceholder: 'Add a review comment for this version',
         addComment: 'Add Comment',
@@ -185,7 +193,7 @@ export function CommentList({
       <div className="flex gap-3">
         <Avatar>
           <AvatarFallback className="bg-primary text-primary-foreground">
-            {user?.username?.charAt(0).toUpperCase() || 'G'}
+            {initialOf((user && (ownLabel ?? user.email)) || copy.guest)}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1 space-y-2">
@@ -218,6 +226,7 @@ export function CommentList({
         <div className="space-y-4">
           {comments.map((comment) => {
             const commentId = comment.id;
+            const authorLabel = comment.authorLabel.trim() || copy.guest;
             const canEdit =
               Boolean(onEditComment) &&
               canEditComment(comment, user) &&
@@ -231,13 +240,13 @@ export function CommentList({
               <div key={commentId} className="flex gap-3">
                 <Avatar>
                   <AvatarFallback className="bg-secondary text-secondary-foreground">
-                    {comment.authorLabel.charAt(0).toUpperCase()}
+                    {initialOf(authorLabel)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-                      <span className="font-medium text-sm">{comment.authorLabel}</span>
+                      <span className="font-medium text-sm">{authorLabel}</span>
                       <span className="text-xs text-muted-foreground">
                         {formatTimeAgo(comment.createdAt, language)}
                       </span>
