@@ -139,6 +139,7 @@ export function ResumeSidebarTabs({
               onEditComment={onEditComment}
               onDeleteComment={onDeleteComment}
               resumeOwnerId={resumeOwnerId}
+              ownLabel="Owner"
             />
           </CardContent>
         </Card>

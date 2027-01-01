@@ -6,8 +6,9 @@ type RawComment = Partial<Comment> & {
   content?: string;
 };
 
+/** Empty for a guest without a name; the screen supplies the word for it. */
 function getAuthorLabel(comment: RawComment): string {
-  return comment.authorLabel || comment.commenterId?.username || comment.commenterId?.email || 'Guest';
+  return comment.authorLabel || comment.commenterId?.username || comment.commenterId?.email || '';
 }
 
 export function normalizeComment(comment: RawComment): Comment {
