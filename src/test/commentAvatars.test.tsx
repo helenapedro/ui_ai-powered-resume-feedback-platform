@@ -5,12 +5,14 @@ import { AuthContext, type AuthContextType } from '@/contexts/auth-context';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { normalizeComment } from '@/services/comment-normalizer';
 import { installFakeApi, issueToken } from './fakeApi';
-import { openApp, user } from './appDriver';
+import { openApp, reloadInNewMemory, user } from './appDriver';
+
+let api: ReturnType<typeof installFakeApi>;
 
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  installFakeApi();
+  api = installFakeApi();
 });
 afterEach(() => {
   cleanup();
@@ -23,15 +25,25 @@ const ADD_COMMENT = 'Add a review comment for this version';
 const letterBeside = (element: HTMLElement) =>
   element.closest('.flex.gap-3')?.firstElementChild?.textContent;
 
-function showComments(labels: (string | undefined)[], language = 'en') {
+function showComments(
+  labels: (string | undefined)[],
+  language = 'en',
+  authorUserId: string | null = null,
+  ownLabel?: string,
+) {
   localStorage.setItem('resume-feedback-language', language);
   const comments = labels.map((authorLabel, index) =>
-    normalizeComment({ id: `c${index}`, authorLabel, body: `comment ${index}` }),
+    normalizeComment({ id: `c${index}`, authorUserId, authorLabel, body: `comment ${index}` }),
   );
   return render(
     <LanguageProvider>
-      <AuthContext.Provider value={{ user: null } as AuthContextType}>
-        <CommentList comments={comments} isLoading={false} onAddComment={async () => undefined} />
+      <AuthContext.Provider value={{ user: ownLabel ? { id: 'me', email: 'me@example.com' } : null } as AuthContextType}>
+        <CommentList
+          comments={comments}
+          isLoading={false}
+          onAddComment={async () => undefined}
+          ownLabel={ownLabel}
+        />
       </AuthContext.Provider>
     </LanguageProvider>,
   );
@@ -45,18 +57,78 @@ it('shows the owner the letter of the label their comments get', async () => {
   await waitFor(() => expect(letterBeside(field)).toBe('O'));
 });
 
-it.each(['alpha', 'beta'])('shows %s their own letter on a share page', async (name) => {
-  localStorage.setItem('token', issueToken(name));
-  openApp('/share/link');
+it.each([
+  ['their name', 'maria silva', 'M'],
+  ['"Reviewer" without a name', null, 'R'],
+  ['"Reviewer" when the name is blank', '  ', 'R'],
+  ['"Reviewer" when the name is an email', 'zoe@example.com', 'R'],
+])('shows a visitor the letter of the label they will get: %s', async (_, fullName, letter) => {
+  api.fullNames.alpha = fullName;
+  localStorage.setItem('token', issueToken('alpha'));
+  await reloadInNewMemory('/share/link');
   const field = await screen.findByPlaceholderText(ADD_COMMENT);
-  await waitFor(() => expect(letterBeside(field)).toBe(name[0].toUpperCase()));
-  // Only the letter: the address itself is not put on the page.
-  expect(document.body.textContent).not.toContain(`${name}@example.com`);
+  await waitFor(() => expect(letterBeside(field)).toBe(letter));
+  expect(document.body.textContent).not.toContain('@example.com');
+});
+
+it.each(['loading', 'refused'])('shows no letter while the name is %s', async (state) => {
+  if (state === 'loading') api.hold('GET /users/me');
+  else api.forbid('GET /users/me');
+  localStorage.setItem('token', issueToken('alpha'));
+  await reloadInNewMemory('/share/link');
+  const field = await screen.findByPlaceholderText(ADD_COMMENT);
+  await waitFor(() => expect(api.callsTo('GET /users/me')).toHaveLength(1));
+  if (state === 'refused') await waitFor(() => expect(api.answered).toContain('GET /users/me'));
+  expect(letterBeside(field)).toBe('');
+  expect(field.closest('.flex.gap-3')?.querySelector('svg')).not.toBeNull();
+});
+
+it('does not ask for the name of a visitor who is not signed in', async () => {
+  await reloadInNewMemory('/share/link');
+  await screen.findByText('Sign in to view and add comments.');
+  expect(api.callsTo('GET /users/me')).toHaveLength(0);
+});
+
+it('hides an email that an older server still sends', async () => {
+  api.comments.push(
+    { id: 'c1', authorUserId: 'beta-id', authorLabel: 'beta@example.com', body: 'from beta' },
+    { id: 'c2', authorUserId: null, commenterId: { email: 'old@example.com' }, body: 'older' },
+    { id: 'c3', authorUserId: 'g-id', authorLabel: 'Ana Costa', body: 'from ana' },
+  );
+  localStorage.setItem('token', issueToken('alpha'));
+  await reloadInNewMemory('/share/link');
+  await screen.findByText('from beta');
+  expect(screen.getAllByText('Reviewer')).toHaveLength(2);
+  expect(screen.getByText('Ana Costa')).toBeTruthy();
+  expect(document.body.innerHTML).not.toContain('@example.com');
+});
+
+it.each([
+  ['Owner', 'owner-id', 'Titular do CV', 'T'],
+  ['Reviewer', 'someone', 'Revisor/a', 'R'],
+  ['maria@example.com', 'someone', 'Revisor/a', 'R'],
+  ['Deleted user', null, 'Conta eliminada', 'C'],
+  // A linked account was not deleted, so this is what the person is called.
+  ['Deleted user', 'someone', 'Deleted user', 'D'],
+  ['Owner Silva', 'someone', 'Owner Silva', 'O'],
+  ['owner', 'someone', 'owner', 'O'],
+])('shows "%s" by %s in Portuguese as "%s"', (label, authorUserId, shown, letter) => {
+  showComments([label], 'pt', authorUserId);
+  expect(letterBeside(screen.getByText(shown))).toBe(letter);
+});
+
+it('tells the owner from a person called Owner on the page of the owner', () => {
+  showComments(['Owner'], 'pt', 'someone', 'Owner');
+  expect(screen.getByText('Owner')).toBeTruthy();
+  cleanup();
+  showComments(['Owner'], 'pt', 'me', 'Owner');
+  expect(letterBeside(screen.getByText('Titular do CV'))).toBe('T');
+  expect(letterBeside(document.querySelector('textarea')!)).toBe('T');
 });
 
 it.each([
   ['Owner', 'O'],
-  ['maria@example.com', 'M'],
+  ['Deleted user', 'D'],
   ['  rui', 'R'],
   ['élise', 'É'],
   ['e\u0301lise', 'É'],

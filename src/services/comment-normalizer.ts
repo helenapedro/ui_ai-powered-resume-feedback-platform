@@ -1,3 +1,4 @@
+import { REVIEWER_LABEL, withoutEmail } from '@/lib/comment-labels';
 import type { Comment, User } from '@/types';
 
 type RawComment = Partial<Comment> & {
@@ -6,9 +7,12 @@ type RawComment = Partial<Comment> & {
   content?: string;
 };
 
-/** Empty for a guest without a name; the screen supplies the word for it. */
+/** Never an email. Empty for a guest without a name; the screen supplies the word for it. */
 function getAuthorLabel(comment: RawComment): string {
-  return comment.authorLabel || comment.commenterId?.username || comment.commenterId?.email || '';
+  return (
+    withoutEmail(comment.authorLabel || comment.commenterId?.username) ||
+    (comment.commenterId?.email ? REVIEWER_LABEL : '')
+  );
 }
 
 export function normalizeComment(comment: RawComment): Comment {

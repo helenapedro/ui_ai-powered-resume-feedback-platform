@@ -9,8 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { reviewerLabelFor } from '@/lib/comment-labels';
 import { errorText } from '@/lib/server-errors';
 import { useToast } from '@/hooks/use-toast';
+import { useCurrentUserQuery } from '@/features/career-profile/queries';
 import {
   useAddSharedCommentMutation,
   useDeleteSharedCommentMutation,
@@ -44,7 +46,9 @@ export default function SharedResume() {
   const { isAuthenticated, accountEpoch } = useAuth();
   const sharedResumeQuery = useSharedResumeQuery(token);
   const data = sharedResumeQuery.data ?? null;
-  const commentsQuery = useSharedCommentsQuery(token, data?.permission === 'COMMENT' && isAuthenticated);
+  const canComment = data?.permission === 'COMMENT' && isAuthenticated;
+  const commentsQuery = useSharedCommentsQuery(token, canComment);
+  const { data: currentUser } = useCurrentUserQuery(canComment);
   const addCommentMutation = useAddSharedCommentMutation(token);
   const updateCommentMutation = useUpdateSharedCommentMutation(token);
   const deleteCommentMutation = useDeleteSharedCommentMutation(token);
@@ -187,6 +191,7 @@ export default function SharedResume() {
                     onAddComment={handleAddComment}
                     onEditComment={handleEditComment}
                     onDeleteComment={handleDeleteComment}
+                    ownLabel={currentUser && reviewerLabelFor(currentUser.fullName)}
                   />
                 ) : (
                   <div className="text-center py-6">
