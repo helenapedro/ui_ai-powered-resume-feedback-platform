@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CommentList } from '@/components/CommentList';
 import { AuthContext, type AuthContextType } from '@/contexts/auth-context';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import { reviewerLabelFor } from '@/lib/comment-labels';
 import { normalizeComment } from '@/services/comment-normalizer';
 import { installFakeApi, issueToken } from './fakeApi';
 import { openApp, reloadInNewMemory, user } from './appDriver';
@@ -62,6 +63,9 @@ it.each([
   ['"Reviewer" without a name', null, 'R'],
   ['"Reviewer" when the name is blank', '  ', 'R'],
   ['"Reviewer" when the name is an email', 'zoe@example.com', 'R'],
+  ['"Reviewer" when the name is a fixed label', ' owner ', 'R'],
+  ['"Reviewer" when the name is a Portuguese label', 'Titular do CV', 'R'],
+  ['their name when it only contains a label', 'Owner Silva', 'O'],
 ])('shows a visitor the letter of the label they will get: %s', async (_, fullName, letter) => {
   api.fullNames.alpha = fullName;
   localStorage.setItem('token', issueToken('alpha'));
@@ -108,18 +112,45 @@ it.each([
   ['Reviewer', 'someone', 'Revisor/a', 'R'],
   ['maria@example.com', 'someone', 'Revisor/a', 'R'],
   ['Deleted user', null, 'Conta eliminada', 'C'],
-  // A linked account was not deleted, so this is what the person is called.
-  ['Deleted user', 'someone', 'Deleted user', 'D'],
+  // A linked account was not deleted, so this is what the person calls themselves.
+  ['Deleted user', 'someone', 'Revisor/a', 'R'],
+  ['Guest', null, 'Convidado', 'C'],
+  ['Guest', 'someone', 'Revisor/a', 'R'],
+  ['Titular do CV', 'someone', 'Revisor/a', 'R'],
   ['Owner Silva', 'someone', 'Owner Silva', 'O'],
-  ['owner', 'someone', 'owner', 'O'],
+  ['owner', 'someone', 'Revisor/a', 'R'],
 ])('shows "%s" by %s in Portuguese as "%s"', (label, authorUserId, shown, letter) => {
   showComments([label], 'pt', authorUserId);
   expect(letterBeside(screen.getByText(shown))).toBe(letter);
 });
 
+// The same names as in CommentAuthorNamesTest in server.
+it.each([
+  'Owner', 'oWNER', '  Owner  ', '\u200BOw\u200Dner\uFEFF', '\u00A0Owner\u3000', '\u3164Owner', 'Öwnér',
+  'O\u0301wner', '\uFF2F\uFF37\uFF2E\uFF25\uFF32', '\uD835\uDC0Ewner', 'Owner.',
+  '\u041Ewner', '\u039Fwn\u0435r', '\u041EWNER', '0wner',
+  'Deleted user', 'DELETED   USER', 'Deleted\u00A0\u200Buser', 'Déleted user', 'De1eted user', 'DeIeted user',
+  'Reviewer', 'reviewer', 'Revi\u00ADewer', 'Revi\u0435wer',
+  'Guest', 'GUEST ',
+  'Titular do CV', 'titular  do cv', 'T\u00EDtular do CV', 'TituIar do CV',
+  'Revisor/a', 'REVISOR / A', 'Revisor\uFF0Fa',
+  'Conta eliminada', 'conta\teliminada', 'Cónta eliminada',
+  'Convidado', 'convidado\u2060',
+])('treats the name "%s" as a fixed label', (name) => {
+  expect(reviewerLabelFor(name)).toBe('Reviewer');
+});
+
+it.each(['Mark Owner', 'Owner Silva', 'Owner 2', 'Owen', 'Ana Convidado', 'Олег', 'Νίκος', '李娜', '😀'])(
+  'keeps the name "%s"',
+  (name) => expect(reviewerLabelFor(name)).toBe(name),
+);
+
 it('tells the owner from a person called Owner on the page of the owner', () => {
   showComments(['Owner'], 'pt', 'someone', 'Owner');
-  expect(screen.getByText('Owner')).toBeTruthy();
+  expect(letterBeside(screen.getByText('Revisor/a'))).toBe('R');
+  cleanup();
+  showComments(['Owner'], 'pt', null, 'Owner');
+  expect(screen.getByText('Revisor/a')).toBeTruthy();
   cleanup();
   showComments(['Owner'], 'pt', 'me', 'Owner');
   expect(letterBeside(screen.getByText('Titular do CV'))).toBe('T');

@@ -23,7 +23,14 @@ import {
 } from '@/components/ui/alert-dialog';
 import { ApiError } from '@/services/api-errors';
 import { MoreHorizontal, Send, UserRound } from 'lucide-react';
-import { DELETED_USER_LABEL, OWNER_LABEL, REVIEWER_LABEL } from '@/lib/comment-labels';
+import {
+  DELETED_USER_LABEL,
+  GUEST_LABEL,
+  isReservedLabel,
+  OWNER_LABEL,
+  PT_LABELS,
+  REVIEWER_LABEL,
+} from '@/lib/comment-labels';
 import { formatTimeAgo } from '@/lib/dates';
 import type { Comment, User } from '@/types';
 import { useAuth } from '@/contexts/useAuth';
@@ -85,10 +92,7 @@ export function CommentList({
         addError: 'Não foi possível adicionar o comentário.',
         updateError: 'Não foi possível atualizar o comentário.',
         deleteError: 'Não foi possível eliminar o comentário.',
-        guest: 'Convidado',
-        owner: 'Titular do CV',
-        reviewer: 'Revisor/a',
-        deletedUser: 'Conta eliminada',
+        ...PT_LABELS,
         guestPlaceholder: 'O seu nome (ex.: Recrutador/a)',
         commentPlaceholder: 'Adicione um comentário de revisão para esta versão',
         addComment: 'Adicionar comentário',
@@ -107,7 +111,7 @@ export function CommentList({
         addError: 'Unable to add comment.',
         updateError: 'Unable to update comment.',
         deleteError: 'Unable to delete comment.',
-        guest: 'Guest',
+        guest: GUEST_LABEL,
         owner: OWNER_LABEL,
         reviewer: REVIEWER_LABEL,
         deletedUser: DELETED_USER_LABEL,
@@ -125,17 +129,17 @@ export function CommentList({
         save: 'Save',
       };
 
-  // On the owner's own page a person who is merely called "Owner" can be told apart.
+  // Only known on the owner's own page. A share page relies on the server for "Owner".
   const ownerId = resumeOwnerId ?? (ownLabel === OWNER_LABEL ? user?.id : undefined);
 
-  /** Translates the server's fixed labels; people's names stay as they are. */
+  /** Translates the server's fixed labels; a name that only reads like one becomes "Reviewer". */
   const shownLabel = (label: string, authorUserId: string | null) => {
-    if (label === REVIEWER_LABEL) return copy.reviewer;
+    if (!label) return copy.guest;
+    if (!isReservedLabel(label)) return label;
+    if (label === OWNER_LABEL && (!ownerId || authorUserId === ownerId)) return copy.owner;
     if (label === DELETED_USER_LABEL && !authorUserId) return copy.deletedUser;
-    if (label === OWNER_LABEL && (!ownerId || !authorUserId || authorUserId === ownerId)) {
-      return copy.owner;
-    }
-    return label || copy.guest;
+    if (label === GUEST_LABEL && !authorUserId) return copy.guest;
+    return copy.reviewer;
   };
   const fieldLabel = user ? ownLabel && shownLabel(ownLabel, user.id) : copy.guest;
 
