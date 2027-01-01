@@ -1,5 +1,6 @@
 import { AiFeedback } from '@/components/AiFeedback';
 import { CommentList } from '@/components/CommentList';
+import { OWNER_LABEL } from '@/lib/comment-labels';
 import { SharedLinksList } from '@/components/SharedLinksList';
 import { TargetOpportunitiesPanel } from '@/components/TargetOpportunitiesPanel';
 import { VersionHistory } from '@/components/VersionHistory';
@@ -139,7 +140,7 @@ export function ResumeSidebarTabs({
               onEditComment={onEditComment}
               onDeleteComment={onDeleteComment}
               resumeOwnerId={resumeOwnerId}
-              ownLabel="Owner"
+              ownLabel={OWNER_LABEL}
             />
           </CardContent>
         </Card>

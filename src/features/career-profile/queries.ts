@@ -24,10 +24,11 @@ export function useCareerProfileQuery() {
   });
 }
 
-export function useCurrentUserQuery() {
+export function useCurrentUserQuery(enabled = true) {
   return useQuery({
     queryKey: queryKeys.currentUser,
     queryFn: () => userService.getMe(),
+    enabled,
   });
 }
 

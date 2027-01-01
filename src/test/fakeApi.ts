@@ -106,6 +106,8 @@ export function installFakeApi() {
   const server = { knowsTopics: true };
   /** Names on the accounts; null is an account without one. */
   const fullNames: Record<string, string | null> = { alpha: 'alpha person', beta: 'beta person' };
+  /** What a share page and the owner's page list, as the server sends it. */
+  const comments: Record<string, unknown>[] = [];
   const addSession = (name: string, topic = 'WORK_EXPERIENCE') => {
     const count = sessions[name].length;
     const session: FakeSession = {
@@ -410,7 +412,7 @@ export function installFakeApi() {
         };
         return json(200, profileOf(name));
       case 'GET /share/link/comments':
-        return json(200, []);
+        return json(200, comments);
     }
     if (route.startsWith('GET /resumes/') && route.endsWith('s')) return json(200, []);
     if (route.startsWith('GET /resumes/')) return failure(404, 'AI_FEEDBACK_NOT_FOUND');
@@ -438,6 +440,7 @@ export function installFakeApi() {
     answered,
     addProfileItem,
     fullNames,
+    comments,
     turnOutcomes,
     topicFacts,
     /** Forgets the topics, also of the interviews that exist. */
