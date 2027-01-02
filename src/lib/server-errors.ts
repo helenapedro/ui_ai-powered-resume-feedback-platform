@@ -10,6 +10,7 @@ const KNOWN_MESSAGES: Record<string, TranslationKey> = {
   'share link has expired': 'shared.expired',
   'share link has been revoked': 'shared.revoked',
   'share link usage limit reached': 'shared.limitReached',
+  'something went wrong. please try again.': 'errors.general',
 };
 
 /** The translated message when there is one, otherwise what the server said. */

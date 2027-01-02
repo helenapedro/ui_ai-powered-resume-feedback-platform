@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { errorText } from '@/lib/server-errors';
 import { resumeService } from '@/services/resumes';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { sessionService } from '@/services/session';
@@ -31,9 +32,9 @@ export function useResumeDetailsPage() {
       toast({
         variant: 'destructive',
         title,
-        description: error instanceof Error ? error.message : undefined,
+        description: errorText(error, t, 'details.tryAgain'),
       }),
-    [toast]
+    [t, toast]
   );
   const token = sessionService.getToken();
   const [previewVersionId, setPreviewVersionId] = useState<string | null>(null);
@@ -85,7 +86,7 @@ export function useResumeDetailsPage() {
     toast({
       variant: 'destructive',
       title: t('details.loadError'),
-      description: resumeQuery.error instanceof Error ? resumeQuery.error.message : t('details.tryAgain'),
+      description: errorText(resumeQuery.error, t, 'details.tryAgain'),
     });
     navigate('/my-resumes');
   }, [navigate, resumeQuery.error, t, toast]);
