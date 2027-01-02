@@ -25,6 +25,8 @@ export function normalizeComment(comment: RawComment): Comment {
     resumeVersionId: comment.resumeVersionId || '',
     authorUserId,
     authorLabel: getAuthorLabel(comment),
+    // An older server does not send it.
+    authorIsOwner: comment.authorIsOwner === true,
     body,
     anchorRef: comment.anchorRef ?? null,
     parentCommentId: comment.parentCommentId ?? null,
