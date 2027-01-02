@@ -138,6 +138,7 @@ export type TranslationKey =
   | 'details.revokeError'
   | 'details.cancel'
   | 'notFound.message'
+  | 'errors.general'
   | 'notFound.home'
   | 'featured.back'
   | 'featured.eyebrow'
@@ -637,6 +638,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.revokeError': 'Unable to revoke link',
     'details.cancel': 'Cancel',
     'notFound.message': 'Oops! Page not found',
+    'errors.general': 'Something went wrong. Please try again.',
     'notFound.home': 'Return to Home',
     'featured.back': 'Back to About',
     'featured.eyebrow': 'Featured Project',
@@ -1160,6 +1162,7 @@ const translations: Record<AppLanguage, Record<TranslationKey, string>> = {
     'details.revokeError': 'Não foi possível revogar o link',
     'details.cancel': 'Cancelar',
     'notFound.message': 'Página não encontrada',
+    'errors.general': 'Algo correu mal. Tente novamente.',
     'notFound.home': 'Voltar ao início',
     'featured.back': 'Voltar a Sobre',
     'featured.eyebrow': 'Projeto em destaque',

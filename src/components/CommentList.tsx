@@ -33,6 +33,7 @@ import {
   REVIEWER_LABEL,
 } from '@/lib/comment-labels';
 import { formatTimeAgo } from '@/lib/dates';
+import { errorText } from '@/lib/server-errors';
 import type { Comment, User } from '@/types';
 import { useAuth } from '@/contexts/useAuth';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -78,7 +79,7 @@ export function CommentList({
   ownLabel,
 }: CommentListProps) {
   const { user } = useAuth();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [newComment, setNewComment] = useState('');
   const [guestLabel, setGuestLabel] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -155,7 +156,7 @@ export function CommentList({
       setNewComment('');
       setGuestLabel('');
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : copy.addError);
+      setActionError(error instanceof Error ? errorText(error, t, 'shared.tryAgain') : copy.addError);
     } finally {
       setIsSubmitting(false);
     }
@@ -178,7 +179,7 @@ export function CommentList({
         return;
       }
 
-      setActionError(error instanceof Error ? error.message : copy.updateError);
+      setActionError(error instanceof Error ? errorText(error, t, 'shared.tryAgain') : copy.updateError);
     } finally {
       setIsSubmitting(false);
     }
@@ -196,7 +197,7 @@ export function CommentList({
         return;
       }
 
-      setActionError(error instanceof Error ? error.message : copy.deleteError);
+      setActionError(error instanceof Error ? errorText(error, t, 'shared.tryAgain') : copy.deleteError);
     }
   };
 

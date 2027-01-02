@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useAuth } from '@/contexts/useAuth';
-import type { TranslationKey } from '@/contexts/LanguageContext';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import { getInterviewDraft, setInterviewDraft } from '@/lib/interview-draft';
 import { careerTopic, type CareerTopic } from '@/lib/career-topics';
+import { errorText } from '@/lib/server-errors';
 import { ApiError } from '@/services/api-errors';
 import { CareerTopicUnavailableError } from '@/services/career-profile';
 import {
@@ -209,6 +210,7 @@ export function useCareerInterview({
   // session on mount, or returns to the open one on that topic.
   const [sessionId, setSessionId] = useState<string | null>(initialSessionId);
   const userId = useAuth().user?.id;
+  const { t } = useLanguage();
   const [draft, setDraftState] = useState<string>(() =>
     getInterviewDraft(userId, initialSessionId),
   );
@@ -339,11 +341,14 @@ export function useCareerInterview({
       }
       setActionError({
         kind,
-        message: error instanceof Error ? error.message : fallbackMessage,
+        message:
+          error instanceof Error
+            ? errorText(error, t, 'careerInterview.sessionErrorDescription')
+            : fallbackMessage,
         canResend,
       });
     },
-    [refetchSession],
+    [refetchSession, t],
   );
 
   const clearRecordingTimers = useCallback(() => {

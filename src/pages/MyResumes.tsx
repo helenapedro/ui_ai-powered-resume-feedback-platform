@@ -15,6 +15,7 @@ import { ApiError } from '@/services/api-errors';
 import type { ResumeSummary } from '@/types';
 import { Briefcase, Calendar, FileText, Pin, Plus, Search, Upload } from 'lucide-react';
 import { formatTimeAgo } from '@/lib/dates';
+import { errorText } from '@/lib/server-errors';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function MyResumes() {
@@ -33,7 +34,7 @@ export default function MyResumes() {
       toast({
         variant: 'destructive',
         title: t('resumes.loadErrorTitle'),
-        description: error instanceof Error ? error.message : t('resumes.loadErrorDescription'),
+        description: errorText(error, t, 'resumes.loadErrorDescription'),
       });
     }
   }, [error, t, toast]);
@@ -101,10 +102,7 @@ export default function MyResumes() {
             toast({
               variant: 'destructive',
               title: t('careerProfile.importUnreadableTitle'),
-              description:
-                mutationError instanceof Error && mutationError.message
-                  ? mutationError.message
-                  : t('careerProfile.importUnreadableDescription'),
+              description: errorText(mutationError, t, 'careerProfile.importUnreadableDescription'),
             });
           } else if (status === 502 || status === 503) {
             toast({

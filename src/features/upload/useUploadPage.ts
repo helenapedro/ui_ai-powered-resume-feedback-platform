@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAddResumeVersionMutation, useCreateResumeMutation } from '@/features/resumes/queries';
+import { errorText } from '@/lib/server-errors';
 import { sessionService } from '@/services/session';
 import { targetOpportunityService } from '@/services/target-opportunities';
 
@@ -165,7 +166,7 @@ export function useUploadPage() {
         toast({
           variant: 'destructive',
           title: t('upload.errorTitle'),
-          description: error instanceof Error ? error.message : t('upload.errorDescription'),
+          description: errorText(error, t, 'upload.errorDescription'),
         });
       } finally {
         setIsUploading(false);

@@ -22,6 +22,7 @@ import {
   careerSectionEntries,
   groupCareerProfileItems,
 } from '@/lib/career-profile';
+import { errorText } from '@/lib/server-errors';
 import { cn } from '@/lib/utils';
 
 export default function CareerProfile() {
@@ -36,7 +37,7 @@ export default function CareerProfile() {
       toast({
         variant: 'destructive',
         title: t('careerProfile.loadErrorTitle'),
-        description: error instanceof Error ? error.message : t('careerProfile.loadErrorDescription'),
+        description: errorText(error, t, 'careerProfile.loadErrorDescription'),
       });
     }
   }, [error, t, toast]);

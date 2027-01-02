@@ -898,6 +898,7 @@ function LinkedTargetedVersion({
     comparisonComplete: string;
     comparisonStarted: string;
     comparisonError: string;
+    failed: string;
     alignmentScore: string;
     addressed: string;
     remaining: string;
@@ -969,7 +970,7 @@ function LinkedTargetedVersion({
         </Button>
       </div>
       {job?.status === 'FAILED' && (
-        <p className="mt-2 text-xs text-destructive">{job.errorDetail}</p>
+        <p className="mt-2 text-xs text-destructive">{job.errorDetail || labels.failed}</p>
       )}
       {comparison && <TargetedComparisonSummary comparison={comparison} labels={labels} />}
     </div>
