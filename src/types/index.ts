@@ -55,6 +55,8 @@ export interface Comment {
   resumeVersionId: string;
   authorUserId: string | null;
   authorLabel: string;
+  /** Whether the author's account owns the resume, as the server says. Never taken from the name. */
+  authorIsOwner: boolean;
   body: string;
   anchorRef?: string | null;
   parentCommentId?: string | null;

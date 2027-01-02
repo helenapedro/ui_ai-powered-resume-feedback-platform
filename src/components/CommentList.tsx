@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -93,6 +94,7 @@ export function CommentList({
         updateError: 'Não foi possível atualizar o comentário.',
         deleteError: 'Não foi possível eliminar o comentário.',
         ...PT_LABELS,
+        ownerBadge: PT_LABELS.owner,
         guestPlaceholder: 'O seu nome (ex.: Recrutador/a)',
         commentPlaceholder: 'Adicione um comentário de revisão para esta versão',
         addComment: 'Adicionar comentário',
@@ -113,6 +115,7 @@ export function CommentList({
         deleteError: 'Unable to delete comment.',
         guest: GUEST_LABEL,
         owner: OWNER_LABEL,
+        ownerBadge: 'Resume owner',
         reviewer: REVIEWER_LABEL,
         deletedUser: DELETED_USER_LABEL,
         guestPlaceholder: 'Your name (e.g. Recruiter, Hiring Manager)',
@@ -252,6 +255,8 @@ export function CommentList({
           {comments.map((comment) => {
             const commentId = comment.id;
             const authorLabel = shownLabel(comment.authorLabel.trim(), comment.authorUserId);
+            // Beside the badge, "Owner" would repeat it and "Reviewer" would contradict it.
+            const showName = !comment.authorIsOwner || !isReservedLabel(authorLabel);
             const canEdit =
               Boolean(onEditComment) &&
               canEditComment(comment, user) &&
@@ -270,8 +275,9 @@ export function CommentList({
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-                      <span className="font-medium text-sm">{authorLabel}</span>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 [overflow-wrap:anywhere]">
+                      {showName && <span className="font-medium text-sm">{authorLabel}</span>}
+                      {comment.authorIsOwner && <Badge>{copy.ownerBadge}</Badge>}
                       <span className="text-xs text-muted-foreground">
                         {formatTimeAgo(comment.createdAt, language)}
                       </span>
